@@ -1,5 +1,11 @@
+from datetime import date, datetime
+
 from django.test import TestCase
 from django.urls import reverse
+
+from consulta.models import Consulta
+from pessoa.models import Pessoa
+from .models import Especialidade, Medico
 
 
 class ViewsNotFoundTests(TestCase):
@@ -14,6 +20,105 @@ class ViewsNotFoundTests(TestCase):
             with self.subTest(view=name):
                 response = self.client.get(reverse(f'medico:{name}', args=[999]))
                 self.assertEqual(response.status_code, 404)
+
+
+class MedicoAndEspecialidadeMessagesTests(TestCase):
+    def test_especialidade_crud_and_invalid_form_show_messages(self):
+        response = self.client.post(
+            reverse('medico:adicionar_especialidade'),
+            {'nome': 'Cardiologia'},
+            follow=True,
+        )
+        self.assertContains(response, 'Especialidade cadastrada com sucesso.')
+        especialidade = Especialidade.objects.get(nome='Cardiologia')
+
+        response = self.client.post(
+            reverse('medico:editar_especialidade', args=[especialidade.id]),
+            {'nome': 'Neurologia'},
+            follow=True,
+        )
+        self.assertContains(response, 'Especialidade atualizada com sucesso.')
+
+        response = self.client.post(
+            reverse('medico:excluir_especialidade', args=[especialidade.id]),
+            follow=True,
+        )
+        self.assertContains(response, 'Especialidade excluída com sucesso.')
+        self.assertFalse(Especialidade.objects.filter(pk=especialidade.id).exists())
+
+        response = self.client.post(
+            reverse('medico:adicionar_especialidade'),
+            {'nome': ''},
+        )
+        self.assertContains(response, 'Não foi possível cadastrar a especialidade.')
+
+    def test_medico_crud_and_invalid_form_show_messages(self):
+        data = {
+            'nome': 'Médico novo',
+            'nascimento': '1980-01-01',
+            'cpf': '12345678901',
+            'telefone': '11999999999',
+            'email': 'medico@example.com',
+            'crm': 'CRM-MSG-TESTE',
+        }
+        response = self.client.post(
+            reverse('medico:adicionar_medico'),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Médico cadastrado com sucesso.')
+        medico = Medico.objects.get(crm=data['crm'])
+
+        data['nome'] = 'Médico atualizado'
+        response = self.client.post(
+            reverse('medico:editar_medico', args=[medico.id]),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Médico atualizado com sucesso.')
+
+        response = self.client.post(
+            reverse('medico:excluir_medico', args=[medico.id]),
+            follow=True,
+        )
+        self.assertContains(response, 'Médico excluído com sucesso.')
+        self.assertFalse(Medico.objects.filter(pk=medico.id).exists())
+
+        response = self.client.post(
+            reverse('medico:adicionar_medico'),
+            {},
+        )
+        self.assertContains(response, 'Não foi possível cadastrar o médico.')
+
+    def test_medico_protected_delete_shows_error_message(self):
+        paciente = Pessoa.objects.create(
+            nome='Paciente de teste',
+            nascimento=date(1990, 1, 1),
+            cpf='12345678902',
+            email='paciente@example.com',
+        )
+        medico = Medico.objects.create(
+            nome='Médico vinculado',
+            nascimento=date(1980, 1, 1),
+            cpf='12345678903',
+            email='vinculado@example.com',
+            crm='CRM-PROTECT-TESTE',
+        )
+        Consulta.objects.create(
+            dataHora=datetime(2025, 1, 1, 10, 0),
+            status='agendada',
+            pessoa=paciente,
+            medico=medico,
+        )
+
+        response = self.client.post(
+            reverse('medico:excluir_medico', args=[medico.id]),
+        )
+        self.assertContains(
+            response,
+            'Não é possível excluir este médico porque ele possui consultas.',
+        )
+        self.assertTrue(Medico.objects.filter(pk=medico.id).exists())
 
     def test_missing_especialidade_returns_404(self):
         for name in (

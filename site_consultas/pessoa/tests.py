@@ -1,8 +1,10 @@
-from datetime import date
+from datetime import date, datetime
 
 from django.test import TestCase
 from django.urls import reverse
 
+from consulta.models import Consulta
+from medico.models import Medico
 from .forms import PessoaForm
 from .models import Pessoa
 
@@ -56,3 +58,64 @@ class PessoaViewsTests(TestCase):
         form = PessoaForm(data={**data, 'sexo': 'X'})
         self.assertFalse(form.is_valid())
         self.assertIn('sexo', form.errors)
+
+    def test_pessoa_create_edit_and_delete_show_success_messages(self):
+        data = {
+            'nome': 'Pessoa nova',
+            'nascimento': '1995-05-10',
+            'cpf': '12345678903',
+            'telefone': '11999999999',
+            'email': 'nova@example.com',
+            'sexo': 'F',
+        }
+        response = self.client.post(
+            reverse('pessoa:adicionar_pessoa'),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Pessoa cadastrada com sucesso.')
+        pessoa = Pessoa.objects.get(cpf=data['cpf'])
+
+        data['nome'] = 'Pessoa atualizada'
+        response = self.client.post(
+            reverse('pessoa:editar_pessoa', args=[pessoa.id]),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Pessoa atualizada com sucesso.')
+
+        response = self.client.post(
+            reverse('pessoa:excluir_pessoa', args=[pessoa.id]),
+            follow=True,
+        )
+        self.assertContains(response, 'Pessoa excluída com sucesso.')
+        self.assertFalse(Pessoa.objects.filter(pk=pessoa.id).exists())
+
+    def test_pessoa_invalid_form_and_protected_delete_show_error_messages(self):
+        response = self.client.post(
+            reverse('pessoa:adicionar_pessoa'),
+            {},
+        )
+        self.assertContains(response, 'Não foi possível cadastrar a pessoa.')
+
+        medico = Medico.objects.create(
+            nome='Médico de teste',
+            nascimento=date(1980, 1, 1),
+            cpf='12345678904',
+            email='medico@example.com',
+            crm='CRM-PESSOA-TESTE',
+        )
+        Consulta.objects.create(
+            dataHora=datetime(2025, 1, 1, 10, 0),
+            status='agendada',
+            pessoa=self.pessoa,
+            medico=medico,
+        )
+        response = self.client.post(
+            reverse('pessoa:excluir_pessoa', args=[self.pessoa.id]),
+        )
+        self.assertContains(
+            response,
+            'Não é possível excluir esta pessoa porque há consultas vinculadas.',
+        )
+        self.assertTrue(Pessoa.objects.filter(pk=self.pessoa.id).exists())

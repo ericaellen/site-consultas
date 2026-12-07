@@ -1,4 +1,5 @@
 from django.db.models.deletion import ProtectedError
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import PessoaForm
 from .models import Pessoa
@@ -21,7 +22,9 @@ def adicionar_pessoa(request):
         form = PessoaForm(request.POST)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Pessoa cadastrada com sucesso.')
             return redirect('pessoa:lista_pessoas')
+        messages.error(request, 'Não foi possível cadastrar a pessoa. Verifique os dados informados.')
     else:
         # Ao abrir a página, mostra um formulário vazio.
         form = PessoaForm()
@@ -39,7 +42,9 @@ def editar_pessoa(request, id):
         form = PessoaForm(request.POST, instance=pessoa)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Pessoa atualizada com sucesso.')
             return redirect('pessoa:lista_pessoas')
+        messages.error(request, 'Não foi possível atualizar a pessoa. Verifique os dados informados.')
     else:
         # Preenche o formulário com os dados atuais da pessoa.
         form = PessoaForm(instance=pessoa)
@@ -56,11 +61,13 @@ def excluir_pessoa(request, id):
         try:
             pessoa.delete()
         except ProtectedError:
-            # O banco impede a exclusão enquanto houver consultas relacionadas.
+            erro = 'Não é possível excluir esta pessoa porque há consultas vinculadas.'
+            messages.error(request, erro)
             return render(request, 'pessoa/deletar.html', {
                 'pessoa': pessoa,
-                'erro': 'Não é possível excluir esta pessoa porque há consultas vinculadas.'
+                'erro': erro,
             })
+        messages.success(request, 'Pessoa excluída com sucesso.')
         return redirect('pessoa:lista_pessoas')
 
     # No GET, só mostra a confirmação; ainda não exclui.

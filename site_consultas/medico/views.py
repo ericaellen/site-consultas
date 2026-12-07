@@ -1,3 +1,5 @@
+from django.contrib import messages
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import EspecialidadeForm, MedicoForm
 from .models import Especialidade, Medico
@@ -15,8 +17,9 @@ def adicionar_especialidade(request):
         # Só salva no banco quando os dados passaram pela validação do ModelForm.
         if form.is_valid():
             form.save()
-            # Depois de cadastrar, volta para a lista de especialidades.
+            messages.success(request, 'Especialidade cadastrada com sucesso.')
             return redirect('medico:lista_especialidades')
+        messages.error(request, 'Não foi possível cadastrar a especialidade. Verifique os dados informados.')
     else:
         # Em uma visita normal (GET), exibe um formulário vazio.
         form = EspecialidadeForm()
@@ -43,8 +46,9 @@ def editar_especialidade(request, id):
         form = EspecialidadeForm(request.POST, instance=especialidade)
         if form.is_valid():
             form.save()
-            # Depois de editar, volta para a lista.
+            messages.success(request, 'Especialidade atualizada com sucesso.')
             return redirect('medico:lista_especialidades')
+        messages.error(request, 'Não foi possível atualizar a especialidade. Verifique os dados informados.')
     else:
         # No GET, mostra o formulário preenchido com os dados atuais.
         form = EspecialidadeForm(instance=especialidade)
@@ -61,8 +65,8 @@ def excluir_especialidade(request, id):
     # Busca o registro que será exibido na página de confirmação.
     especialidade = get_object_or_404(Especialidade, id=id)
     if request.method == 'POST':
-        # Só exclui depois que a confirmação é enviada pelo formulário.
         especialidade.delete()
+        messages.success(request, 'Especialidade excluída com sucesso.')
         return redirect('medico:lista_especialidades')
 
     # No GET, apenas mostra a confirmação; ainda não exclui o registro.
@@ -83,7 +87,9 @@ def adicionar_medico(request):
             medico = form.save()
             # Salva também as especialidades escolhidas no formulário.
             medico.especialidades.set(form.cleaned_data['especialidades'])
+            messages.success(request, 'Médico cadastrado com sucesso.')
             return redirect('medico:lista_medicos')
+        messages.error(request, 'Não foi possível cadastrar o médico. Verifique os dados informados.')
     else:
         # Ao abrir a página, mostra um formulário vazio.
         form = MedicoForm()
@@ -110,7 +116,9 @@ def editar_medico(request, id):
             medico = form.save()
             # Atualiza as especialidades associadas ao médico.
             medico.especialidades.set(form.cleaned_data['especialidades'])
+            messages.success(request, 'Médico atualizado com sucesso.')
             return redirect('medico:lista_medicos')
+        messages.error(request, 'Não foi possível atualizar o médico. Verifique os dados informados.')
     else:
         # Preenche o formulário com os dados atuais do médico.
         form = MedicoForm(instance=medico)
@@ -126,13 +134,16 @@ def excluir_medico(request, id):
     # Busca o médico que será exibido na confirmação.
     medico = get_object_or_404(Medico, id=id)
     if request.method == 'POST':
-        # Consulta protege médicos vinculados, então avisa antes de tentar excluir.
-        if medico.consultasMedico.exists():
+        try:
+            medico.delete()
+        except ProtectedError:
+            erro = 'Não é possível excluir este médico porque ele possui consultas.'
+            messages.error(request, erro)
             return render(request, 'medico/excluir.html', {
                 'medico': medico,
-                'erro': 'Não é possível excluir este médico porque ele possui consultas.'
+                'erro': erro,
             })
-        medico.delete()
+        messages.success(request, 'Médico excluído com sucesso.')
         return redirect('medico:lista_medicos')
 
     # No GET, só mostra a confirmação; ainda não exclui.
