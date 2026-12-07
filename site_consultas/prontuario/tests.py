@@ -1,3 +1,111 @@
-from django.test import TestCase
+from datetime import date, datetime
 
-# Create your tests here.
+from django.test import TestCase
+from django.urls import reverse
+
+from consulta.models import Consulta
+from medico.models import Medico
+from pessoa.models import Pessoa
+from .models import Prontuario
+
+
+class ProntuarioViewsTests(TestCase):
+    def setUp(self):
+        self.pessoa = Pessoa.objects.create(
+            nome='Paciente de teste',
+            nascimento=date(1990, 1, 1),
+            cpf='12345678901',
+            email='paciente@example.com',
+        )
+        self.medico = Medico.objects.create(
+            nome='Médico de teste',
+            nascimento=date(1980, 1, 1),
+            cpf='12345678902',
+            email='medico@example.com',
+            crm='CRM-TESTE',
+        )
+        self.consulta = Consulta.objects.create(
+            dataHora=datetime(2025, 1, 1, 10, 0),
+            status='realizada',
+            pessoa=self.pessoa,
+            medico=self.medico,
+        )
+        self.prontuario = Prontuario.objects.create(
+            consulta=self.consulta,
+            diagnostico='Diagnóstico inicial',
+            prescricao='Prescrição inicial',
+        )
+
+    def test_prontuario_pages_render_with_namespaced_urls(self):
+        paths = (
+            reverse('prontuario:lista_prontuarios'),
+            reverse('prontuario:adicionar_prontuario'),
+            reverse('prontuario:detalhar_prontuario', args=[self.prontuario.id]),
+            reverse('prontuario:editar_prontuario', args=[self.prontuario.id]),
+            reverse('prontuario:excluir_prontuario', args=[self.prontuario.id]),
+        )
+
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_missing_prontuario_returns_404(self):
+        for name in ('detalhar_prontuario', 'editar_prontuario', 'excluir_prontuario'):
+            with self.subTest(view=name):
+                response = self.client.get(reverse(f'prontuario:{name}', args=[999]))
+                self.assertEqual(response.status_code, 404)
+
+    def test_create_edit_and_delete_prontuario(self):
+        outra_consulta = Consulta.objects.create(
+            dataHora=datetime(2025, 1, 2, 10, 0),
+            status='realizada',
+            pessoa=self.pessoa,
+            medico=self.medico,
+        )
+
+        response = self.client.post(
+            reverse('prontuario:adicionar_prontuario'),
+            {
+                'consulta': outra_consulta.id,
+                'diagnostico': 'Novo diagnóstico',
+                'prescricao': 'Nova prescrição',
+            },
+            follow=True,
+        )
+        self.assertContains(response, 'Prontuário cadastrado com sucesso.')
+        prontuario = Prontuario.objects.get(consulta=outra_consulta)
+
+        response = self.client.post(
+            reverse('prontuario:editar_prontuario', args=[prontuario.id]),
+            {
+                'consulta': outra_consulta.id,
+                'diagnostico': 'Diagnóstico atualizado',
+                'prescricao': 'Prescrição atualizada',
+            },
+            follow=True,
+        )
+        self.assertContains(response, 'Prontuário atualizado com sucesso.')
+        prontuario.refresh_from_db()
+        self.assertEqual(prontuario.diagnostico, 'Diagnóstico atualizado')
+        self.assertEqual(prontuario.prescricao, 'Prescrição atualizada')
+
+        response = self.client.post(
+            reverse('prontuario:excluir_prontuario', args=[prontuario.id]),
+            follow=True,
+        )
+        self.assertContains(response, 'Prontuário excluído com sucesso.')
+        self.assertFalse(Prontuario.objects.filter(pk=prontuario.id).exists())
+
+    def test_create_rejects_consulta_that_already_has_prontuario(self):
+        response = self.client.post(
+            reverse('prontuario:adicionar_prontuario'),
+            {
+                'consulta': self.consulta.id,
+                'diagnostico': 'Outro diagnóstico',
+                'prescricao': 'Outra prescrição',
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Não foi possível cadastrar o prontuário.')
+        self.assertEqual(Prontuario.objects.count(), 1)

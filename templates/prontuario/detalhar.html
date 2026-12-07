@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container pt-4">
+    <h1>Detalhes do prontuário</h1>
+    <div class="card mb-4">
+        <div class="card-header">Prontuário #{{ prontuario.id }}</div>
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Consulta</dt>
+                <dd class="col-sm-9">{{ prontuario.consulta.dataHora|date:'d/m/Y H:i' }}</dd>
+                <dt class="col-sm-3">Status da consulta</dt>
+                <dd class="col-sm-9">{{ prontuario.consulta.get_status_display }}</dd>
+                <dt class="col-sm-3">Paciente</dt>
+                <dd class="col-sm-9">{{ prontuario.consulta.pessoa.nome }}</dd>
+                <dt class="col-sm-3">Médico</dt>
+                <dd class="col-sm-9">{{ prontuario.consulta.medico.nome }}</dd>
+                <dt class="col-sm-3">Diagnóstico</dt>
+                <dd class="col-sm-9">{{ prontuario.diagnostico|linebreaksbr }}</dd>
+                <dt class="col-sm-3">Prescrição</dt>
+                <dd class="col-sm-9">{{ prontuario.prescricao|linebreaksbr }}</dd>
+                <dt class="col-sm-3">Criado em</dt>
+                <dd class="col-sm-9">{{ prontuario.criado_em|date:'d/m/Y H:i' }}</dd>
+            </dl>
+        </div>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'prontuario:editar_prontuario' prontuario.id %}">Editar</a>
+    <a class="btn btn-outline-secondary" href="{% url 'prontuario:lista_prontuarios' %}">Voltar para a lista</a>
+</div>
+{% endblock %}

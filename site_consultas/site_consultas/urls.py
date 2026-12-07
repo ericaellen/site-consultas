@@ -25,5 +25,5 @@ urlpatterns = [
     path("pessoa/", include("pessoa.urls")),
     path("consulta/", include("consulta.urls")),
     path("medico/", include("medico.urls")),
-    #path("prontuario/", include("prontuario.urls")),
+    path("prontuario/", include("prontuario.urls")),
 ]
