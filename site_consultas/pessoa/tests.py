@@ -3,6 +3,7 @@ from datetime import date
 from django.test import TestCase
 from django.urls import reverse
 
+from .forms import PessoaForm
 from .models import Pessoa
 
 
@@ -37,3 +38,21 @@ class PessoaViewsTests(TestCase):
     def test_redundant_list_route_is_removed(self):
         response = self.client.get('/pessoa/list/')
         self.assertEqual(response.status_code, 404)
+
+    def test_pessoa_form_only_accepts_feminino_or_masculino(self):
+        data = {
+            'nome': 'Nova pessoa',
+            'nascimento': '1995-05-10',
+            'cpf': '12345678903',
+            'telefone': '11999999999',
+            'email': 'nova@example.com',
+        }
+
+        for sexo in ('F', 'M'):
+            with self.subTest(sexo=sexo):
+                form = PessoaForm(data={**data, 'sexo': sexo})
+                self.assertTrue(form.is_valid(), form.errors)
+
+        form = PessoaForm(data={**data, 'sexo': 'X'})
+        self.assertFalse(form.is_valid())
+        self.assertIn('sexo', form.errors)
