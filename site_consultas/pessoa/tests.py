@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -119,3 +120,38 @@ class PessoaViewsTests(TestCase):
             'Não é possível excluir esta pessoa porque há consultas vinculadas.',
         )
         self.assertTrue(Pessoa.objects.filter(pk=self.pessoa.id).exists())
+
+
+class AuthenticationViewsTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            username='usuario-teste',
+            password='Senha-forte-987!',
+        )
+
+    def test_login_authenticates_user_and_menu_shows_logout(self):
+        response = self.client.post(reverse('login'), {
+            'username': 'usuario-teste',
+            'password': 'Senha-forte-987!',
+        })
+
+        self.assertRedirects(response, reverse('index'))
+        response = self.client.get(reverse('index'))
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+        self.assertContains(response, 'Sair')
+
+    def test_invalid_login_shows_error(self):
+        response = self.client.post(reverse('login'), {
+            'username': 'usuario-teste',
+            'password': 'senha-incorreta',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Usuário ou senha inválidos.')
+
+    def test_logout_ends_session(self):
+        self.client.force_login(self.user)
+        response = self.client.post(reverse('logout'))
+
+        self.assertRedirects(response, reverse('index'))
+        self.assertNotIn('_auth_user_id', self.client.session)
