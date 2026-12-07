@@ -1,3 +1,5 @@
+from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
 from django.shortcuts import redirect, render
 from .forms import EspecialidadeForm, MedicoForm
 from .models import Especialidade, Medico
@@ -71,7 +73,7 @@ def excluir_especialidade(request, id):
 #PARTE DE MEDICOS
 def lista_medicos(request):
     # Busca os médicos cadastrados para mostrar na lista.
-    medicos = Medico.objects.all()
+    medicos = Medico.objects.select_related('usuario').all()
     return render(request, 'medico/lista.html', {'medicos': medicos})
 
 
@@ -79,17 +81,28 @@ def adicionar_medico(request):
     # No envio do formulário, valida e salva os dados do médico.
     if request.method == 'POST':
         form = MedicoForm(request.POST)
-        if form.is_valid():
-            medico = form.save()
-            # Salva também as especialidades escolhidas no formulário.
-            medico.especialidades.set(form.cleaned_data['especialidades'])
+        conta_form = UserCreationForm(request.POST, prefix='conta')
+        form_valida = form.is_valid()
+        conta_valida = conta_form.is_valid()
+
+        if form_valida and conta_valida:
+            with transaction.atomic():
+                medico = form.save(commit=False)
+                usuario = conta_form.save(commit=False)
+                usuario.email = medico.email
+                usuario.save()
+                medico.usuario = usuario
+                medico.save()
+                form.save_m2m()
             return redirect('lista_medicos')
     else:
         # Ao abrir a página, mostra um formulário vazio.
         form = MedicoForm()
+        conta_form = UserCreationForm(prefix='conta')
 
     return render(request, 'medico/formulario.html', {
         'form': form,
+        'conta_form': conta_form,
         'titulo': 'Adicionar médico'
     })
 
@@ -132,7 +145,12 @@ def excluir_medico(request, id):
                 'medico': medico,
                 'erro': 'Não é possível excluir este médico porque ele possui consultas.'
             })
-        medico.delete()
+        with transaction.atomic():
+            usuario = medico.usuario
+            medico.delete()
+            if usuario is not None:
+                usuario.is_active = False
+                usuario.save(update_fields=['is_active'])
         return redirect('lista_medicos')
 
     # No GET, só mostra a confirmação; ainda não exclui.

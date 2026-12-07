@@ -21,8 +21,13 @@ from . import views
 urlpatterns = [
     path('', views.index, name='index'),
     path('admin/', admin.site.urls),
-    #apps
+    # apps
     path("pessoa/", include("pessoa.urls")),
+    path("recepcionista/", include("pessoa.recepcionista_urls")),
     path("consulta/", include("consulta.urls")),
-    path("medico/", include("medico.urls"))
+    path("medico/", include("medico.urls")),
+
+    # autenticação
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
 ]

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container pt-4">
+    <h1>{{ titulo }}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if conta_form %}
+        <h2>Conta de acesso</h2>
+        {{ conta_form.as_p }}
+        {% endif %}
+        <button type="submit">Salvar</button>
+    </form>
+    <p><a href="{% url 'lista_recepcionistas' %}">Voltar para a lista</a></p>
+</div>
+{% endblock %}

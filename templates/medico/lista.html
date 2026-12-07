@@ -11,6 +11,7 @@
             <tr>
                 <th>Nome</th>
                 <th>CRM</th>
+                <th>Usuário</th>
                 <th>Especialidades</th>
                 <th>Ações</th>
             </tr>
@@ -20,6 +21,7 @@
             <tr>
                 <td>{{ medico.nome }}</td>
                 <td>{{ medico.crm }}</td>
+                <td>{{ medico.usuario.username|default:"Sem conta" }}</td>
                 <td>
                     {% for especialidade in medico.especialidades.all %}
                         {{ especialidade.nome }}{% if not forloop.last %}, {% endif %}
@@ -35,7 +37,7 @@
             </tr>
             {% empty %}
             <tr>
-                <td colspan="4">Nenhum médico cadastrado.</td>
+                <td colspan="5">Nenhum médico cadastrado.</td>
             </tr>
             {% endfor %}
         </tbody>

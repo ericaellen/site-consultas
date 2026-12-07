@@ -9,6 +9,7 @@
     <p><strong>Telefone:</strong> {{ medico.telefone }}</p>
     <p><strong>E-mail:</strong> {{ medico.email }}</p>
     <p><strong>CRM:</strong> {{ medico.crm }}</p>
+    <p><strong>Usuário:</strong> {{ medico.usuario.username|default:"Sem conta" }}</p>
     <p><strong>Especialidades:</strong></p>
     <ul>
         {% for especialidade in medico.especialidades.all %}

@@ -1,4 +1,5 @@
-from django.db.models import Model, CharField, EmailField, DateField
+from django.conf import settings
+from django.db.models import Model, CharField, EmailField, DateField, OneToOneField, PROTECT
 
 # Create your models here.
 class Pessoa(Model):
@@ -10,3 +11,12 @@ class Pessoa(Model):
 
     def __str__(self):
         return self.nome
+
+
+class Recepcionista(Pessoa):
+    usuario = OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=PROTECT,
+        null=True,
+        related_name='perfil_recepcionista',
+    )

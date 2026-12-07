@@ -1,8 +1,10 @@
 from django.db.models.deletion import ProtectedError
+from django.contrib.auth.forms import UserCreationForm
+from django.db import transaction
 from django.http import HttpResponseNotFound
-from django.shortcuts import redirect, render
-from .forms import PessoaForm
-from .models import Pessoa
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import PessoaForm, RecepcionistaForm
+from .models import Pessoa, Recepcionista
 
 
 def index(request):
@@ -87,3 +89,80 @@ def toList(request):
     # Mantém a rota /list/ exibindo a mesma lista de pessoas.
     pessoas = Pessoa.objects.all()
     return render(request, 'pessoa/lista.html', {'pessoas': pessoas})
+
+
+def lista_recepcionistas(request):
+    recepcionistas = Recepcionista.objects.select_related('usuario').all()
+    return render(request, 'recepcionista/lista.html', {
+        'recepcionistas': recepcionistas,
+    })
+
+
+def adicionar_recepcionista(request):
+    if request.method == 'POST':
+        form = RecepcionistaForm(request.POST)
+        conta_form = UserCreationForm(request.POST, prefix='conta')
+        form_valida = form.is_valid()
+        conta_valida = conta_form.is_valid()
+
+        if form_valida and conta_valida:
+            with transaction.atomic():
+                recepcionista = form.save(commit=False)
+                usuario = conta_form.save(commit=False)
+                usuario.email = recepcionista.email
+                usuario.save()
+                recepcionista.usuario = usuario
+                recepcionista.save()
+            return redirect('lista_recepcionistas')
+    else:
+        form = RecepcionistaForm()
+        conta_form = UserCreationForm(prefix='conta')
+
+    return render(request, 'recepcionista/formulario.html', {
+        'form': form,
+        'conta_form': conta_form,
+        'titulo': 'Adicionar recepcionista',
+    })
+
+
+def detalhar_recepcionista(request, id):
+    recepcionista = get_object_or_404(
+        Recepcionista.objects.select_related('usuario'),
+        id=id,
+    )
+    return render(request, 'recepcionista/detalhar.html', {
+        'recepcionista': recepcionista,
+    })
+
+
+def editar_recepcionista(request, id):
+    recepcionista = get_object_or_404(Recepcionista, id=id)
+    if request.method == 'POST':
+        form = RecepcionistaForm(request.POST, instance=recepcionista)
+        if form.is_valid():
+            form.save()
+            return redirect('lista_recepcionistas')
+    else:
+        form = RecepcionistaForm(instance=recepcionista)
+
+    return render(request, 'recepcionista/formulario.html', {
+        'form': form,
+        'titulo': 'Editar recepcionista',
+        'recepcionista': recepcionista,
+    })
+
+
+def excluir_recepcionista(request, id):
+    recepcionista = get_object_or_404(Recepcionista, id=id)
+    if request.method == 'POST':
+        with transaction.atomic():
+            usuario = recepcionista.usuario
+            recepcionista.delete()
+            if usuario is not None:
+                usuario.is_active = False
+                usuario.save(update_fields=['is_active'])
+        return redirect('lista_recepcionistas')
+
+    return render(request, 'recepcionista/excluir.html', {
+        'recepcionista': recepcionista,
+    })

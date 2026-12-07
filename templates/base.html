@@ -18,6 +18,7 @@
 <body>
 <div class="super_container">
 
+    {% block header %}
     <header class="header trans_400">
         <div class="header_content d-flex flex-row align-items-center jusity-content-start trans_400">
             <div class="logo">
@@ -33,7 +34,21 @@
                     <li><a href="#">Sobre nós</a></li>
                     <li><a href="#">Serviços</a></li>
                     <li><a href="/consulta/">Consultas</a></li>
+                    <li><a href="{% url 'lista_medicos' %}">Médicos</a></li>
+                    <li><a href="{% url 'lista_recepcionistas' %}">Recepcionistas</a></li>
                     <li><a href="#">Contato</a></li>
+
+                    {% if user.is_authenticated %}
+                        <li>
+                            <form method="POST" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit">Sair</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li><a href="{% url 'login' %}">Entrar</a></li>
+                    {% endif %}
+
                 </ul>
             </nav>
             <div class="header_extra d-flex flex-row align-items-center justify-content-end ml-auto">
@@ -61,7 +76,20 @@
                 <li><a href="#">Sobre nós</a></li>
                 <li><a href="#">Serviços</a></li>
                 <li><a href="/consulta/">Consultas</a></li>
+                <li><a href="{% url 'lista_medicos' %}">Médicos</a></li>
+                <li><a href="{% url 'lista_recepcionistas' %}">Recepcionistas</a></li>
                 <li><a href="#">Contato</a></li>
+
+                {% if user.is_authenticated %}
+                    <li>
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Sair</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Entrar</a></li>
+                {% endif %}
             </ul>
         </nav>
         <div class="menu_extra">
@@ -77,11 +105,13 @@
             </ul>
         </div>
     </div>
+    {% endblock %}
 
     <main class="{% block main_class %}pt-5 mt-5{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 
+    {% block footer %}
     <footer class="footer">
         <div class="footer_content">
             <div class="container">
@@ -140,6 +170,7 @@
             </div>
         </div>
     </footer>
+    {% endblock %}
 </div>
 
 <script src="{% static 'js/jquery-3.2.1.min.js' %}"></script>

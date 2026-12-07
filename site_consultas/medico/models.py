@@ -1,4 +1,5 @@
-from django.db.models import Model, CharField, ForeignKey, ManyToManyField, CASCADE
+from django.conf import settings
+from django.db.models import Model, CharField, ForeignKey, ManyToManyField, CASCADE, OneToOneField, PROTECT
 from pessoa.models import Pessoa
 
 # Create your models here.
@@ -9,6 +10,12 @@ class Especialidade(Model):
         return self.nome
 
 class Medico(Pessoa):
+    usuario = OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=PROTECT,
+        null=True,
+        related_name='perfil_medico',
+    )
     crm = CharField(max_length=20, unique=True)
     especialidades = ManyToManyField(
         Especialidade, #aqui foi criada a relação de medico com especialidade
