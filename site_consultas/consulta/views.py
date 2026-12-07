@@ -1,4 +1,7 @@
+from django.contrib import messages
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
+
 from .forms import ConsultaForm
 from .models import Consulta
 
@@ -20,7 +23,9 @@ def adicionar_consulta(request):
         form = ConsultaForm(request.POST)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Consulta cadastrada com sucesso.')
             return redirect('consulta:lista_consultas')
+        messages.error(request, 'Não foi possível cadastrar a consulta. Verifique os dados informados.')
     else:
         # Ao abrir a página, mostra um formulário vazio.
         form = ConsultaForm()
@@ -38,7 +43,9 @@ def editar_consulta(request, id):
         form = ConsultaForm(request.POST, instance=consulta)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Consulta atualizada com sucesso.')
             return redirect('consulta:lista_consultas')
+        messages.error(request, 'Não foi possível atualizar a consulta. Verifique os dados informados.')
     else:
         # Preenche o formulário com os dados atuais da consulta.
         form = ConsultaForm(instance=consulta)
@@ -52,7 +59,16 @@ def editar_consulta(request, id):
 def excluir_consulta(request, id):
     consulta = get_object_or_404(Consulta, id=id)
     if request.method == 'POST':
-        consulta.delete()
+        try:
+            consulta.delete()
+        except ProtectedError:
+            erro = 'Não é possível excluir esta consulta porque há um prontuário vinculado.'
+            messages.error(request, erro)
+            return render(request, 'consulta/deletar.html', {
+                'consulta': consulta,
+                'erro': erro,
+            })
+        messages.success(request, 'Consulta excluída com sucesso.')
         return redirect('consulta:lista_consultas')
 
     # No GET, só mostra a confirmação; ainda não exclui.

@@ -6,6 +6,7 @@ from django.urls import reverse
 from medico.models import Medico
 from pessoa.models import Pessoa
 from .models import Consulta
+from prontuario.models import Prontuario
 
 
 class ConsultaViewsTests(TestCase):
@@ -58,3 +59,54 @@ class ConsultaViewsTests(TestCase):
     def test_redundant_list_route_is_removed(self):
         response = self.client.get('/consulta/list/')
         self.assertEqual(response.status_code, 404)
+
+    def test_consulta_create_edit_and_delete_show_success_messages(self):
+        data = {
+            'dataHora': '2025-02-01T10:00',
+            'status': 'agendada',
+            'pessoa': self.pessoa.id,
+            'medico': self.medico.id,
+        }
+        response = self.client.post(
+            reverse('consulta:adicionar_consulta'),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Consulta cadastrada com sucesso.')
+        consulta = Consulta.objects.get(dataHora=datetime(2025, 2, 1, 10, 0))
+
+        data['status'] = 'realizada'
+        response = self.client.post(
+            reverse('consulta:editar_consulta', args=[consulta.id]),
+            data,
+            follow=True,
+        )
+        self.assertContains(response, 'Consulta atualizada com sucesso.')
+
+        response = self.client.post(
+            reverse('consulta:excluir_consulta', args=[consulta.id]),
+            follow=True,
+        )
+        self.assertContains(response, 'Consulta excluída com sucesso.')
+        self.assertFalse(Consulta.objects.filter(pk=consulta.id).exists())
+
+    def test_invalid_consulta_form_and_protected_delete_show_error_messages(self):
+        response = self.client.post(
+            reverse('consulta:adicionar_consulta'),
+            {},
+        )
+        self.assertContains(response, 'Não foi possível cadastrar a consulta.')
+
+        Prontuario.objects.create(
+            consulta=self.consulta,
+            diagnostico='Diagnóstico de teste',
+            prescricao='Prescrição de teste',
+        )
+        response = self.client.post(
+            reverse('consulta:excluir_consulta', args=[self.consulta.id]),
+        )
+        self.assertContains(
+            response,
+            'Não é possível excluir esta consulta porque há um prontuário vinculado.',
+        )
+        self.assertTrue(Consulta.objects.filter(pk=self.consulta.id).exists())
