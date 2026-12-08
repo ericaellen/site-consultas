@@ -56,6 +56,19 @@ class ProntuarioViewsTests(TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_prontuario_add_and_edit_forms_use_bootstrap_card_and_controls(self):
+        paths = (
+            reverse('prontuario:adicionar_prontuario'),
+            reverse('prontuario:editar_prontuario', args=[self.prontuario.id]),
+        )
+
+        for path in paths:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, 'card shadow-sm')
+                self.assertContains(response, 'form-control')
+                self.assertContains(response, 'btn btn-primary')
+
     def test_missing_prontuario_returns_404(self):
         for name in ('detalhar_prontuario', 'editar_prontuario', 'excluir_prontuario'):
             with self.subTest(view=name):

@@ -66,6 +66,13 @@ class RecepcionistaViewsTests(TestCase):
                 response = self.client.get(reverse(f'recepcionista:{name}', args=[999]))
                 self.assertEqual(response.status_code, 404)
 
+    def test_recepcionista_add_form_uses_bootstrap_card_and_controls(self):
+        response = self.client.get(reverse('recepcionista:adicionar_recepcionista'))
+
+        self.assertContains(response, 'card shadow-sm')
+        self.assertContains(response, 'form-control')
+        self.assertContains(response, 'btn btn-primary')
+
 
 class CriarGruposCommandTests(TestCase):
     def test_command_creates_groups_with_exact_permissions_and_is_idempotent(self):
