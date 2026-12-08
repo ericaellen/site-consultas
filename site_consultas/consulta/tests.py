@@ -38,6 +38,14 @@ class ConsultaViewsTests(TestCase):
             medico=self.medico,
         )
 
+    def test_home_links_to_real_consulta_form_without_placeholder_copy(self):
+        response = self.client.get(reverse('index'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse('consulta:adicionar_consulta'))
+        self.assertNotContains(response, 'Lorem ipsum')
+        self.assertNotContains(response, '/consulta/add/')
+
     def test_consulta_string_representation(self):
         self.assertEqual(
             str(self.consulta),
