@@ -12,13 +12,18 @@ from .models import Consulta
 def lista_consultas(request):
     # Busca todas as consultas para mostrar na lista.
     consultas = Consulta.objects.all()
+    if request.user.groups.filter(name='Médicos').exists():
+        consultas = consultas.filter(medico__usuario=request.user)
     return render(request, 'consulta/lista.html', {'consultas': consultas})
 
 
 @login_required
 @permission_required('consulta.view_consulta', raise_exception=True)
 def detalhar_consulta(request, id):
-    consulta = get_object_or_404(Consulta, id=id)
+    consultas = Consulta.objects.all()
+    if request.user.groups.filter(name='Médicos').exists():
+        consultas = consultas.filter(medico__usuario=request.user)
+    consulta = get_object_or_404(consultas, id=id)
     return render(request, 'consulta/detalhar.html', {'consulta': consulta})
 
 

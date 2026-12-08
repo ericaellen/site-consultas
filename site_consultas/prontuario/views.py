@@ -35,7 +35,7 @@ def detalhar_prontuario(request, id):
 @permission_required('prontuario.add_prontuario', raise_exception=True)
 def adicionar_prontuario(request):
     if request.method == 'POST':
-        form = ProntuarioForm(request.POST)
+        form = ProntuarioForm(request.POST, usuario=request.user)
         if form.is_valid():
             with transaction.atomic():
                 prontuario = form.save()
@@ -47,7 +47,7 @@ def adicionar_prontuario(request):
             return redirect('prontuario:lista_prontuarios')
         messages.error(request, 'Não foi possível cadastrar o prontuário. Verifique os dados.')
     else:
-        form = ProntuarioForm()
+        form = ProntuarioForm(usuario=request.user)
 
     return render(request, 'prontuario/formulario.html', {
         'form': form,
@@ -60,14 +60,14 @@ def adicionar_prontuario(request):
 def editar_prontuario(request, id):
     prontuario = get_object_or_404(Prontuario, id=id)
     if request.method == 'POST':
-        form = ProntuarioForm(request.POST, instance=prontuario)
+        form = ProntuarioForm(request.POST, instance=prontuario, usuario=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, 'Prontuário atualizado com sucesso.')
             return redirect('prontuario:lista_prontuarios')
         messages.error(request, 'Não foi possível atualizar o prontuário. Verifique os dados.')
     else:
-        form = ProntuarioForm(instance=prontuario)
+        form = ProntuarioForm(instance=prontuario, usuario=request.user)
 
     return render(request, 'prontuario/formulario.html', {
         'form': form,
