@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -6,17 +7,23 @@ from .forms import ConsultaForm
 from .models import Consulta
 
 
+@login_required
+@permission_required('consulta.view_consulta', raise_exception=True)
 def lista_consultas(request):
     # Busca todas as consultas para mostrar na lista.
     consultas = Consulta.objects.all()
     return render(request, 'consulta/lista.html', {'consultas': consultas})
 
 
+@login_required
+@permission_required('consulta.view_consulta', raise_exception=True)
 def detalhar_consulta(request, id):
     consulta = get_object_or_404(Consulta, id=id)
     return render(request, 'consulta/detalhar.html', {'consulta': consulta})
 
 
+@login_required
+@permission_required('consulta.add_consulta', raise_exception=True)
 def adicionar_consulta(request):
     # No envio, valida os dados antes de salvar a consulta.
     if request.method == 'POST':
@@ -36,6 +43,8 @@ def adicionar_consulta(request):
     })
 
 
+@login_required
+@permission_required('consulta.change_consulta', raise_exception=True)
 def editar_consulta(request, id):
     consulta = get_object_or_404(Consulta, id=id)
     if request.method == 'POST':
@@ -56,6 +65,8 @@ def editar_consulta(request, id):
     })
 
 
+@login_required
+@permission_required('consulta.delete_consulta', raise_exception=True)
 def excluir_consulta(request, id):
     consulta = get_object_or_404(Consulta, id=id)
     if request.method == 'POST':

@@ -1,3 +1,6 @@
+from io import StringIO
+
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.test import TestCase
@@ -7,6 +10,14 @@ from .models import Recepcionista
 
 
 class RecepcionistaViewsTests(TestCase):
+    def setUp(self):
+        admin = get_user_model().objects.create_superuser(
+            username='admin-recepcionista-teste',
+            email='admin-recepcionista@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(admin)
+
     def test_crud_recepcionista(self):
         data = {
             'nome': 'Recepcionista Teste',
@@ -62,9 +73,6 @@ class CriarGruposCommandTests(TestCase):
                 ('pessoa', f'{acao}_pessoa')
                 for acao in ('view', 'add', 'change', 'delete')
             } | {
-                ('medico', f'view_{model}')
-                for model in ('medico', 'especialidade')
-            } | {
                 ('consulta', f'{acao}_consulta')
                 for acao in ('view', 'add', 'change', 'delete')
             },
@@ -90,3 +98,166 @@ class CriarGruposCommandTests(TestCase):
                     )
                 )
                 self.assertSetEqual(atuais, esperadas)
+
+
+class RolePermissionsTests(TestCase):
+    def setUp(self):
+        call_command('criar_grupos', stdout=StringIO())
+        user_model = get_user_model()
+
+        self.recepcao = user_model.objects.create_user(
+            username='teste-recepcao',
+            password='senha-de-teste',
+        )
+        self.recepcao.groups.add(Group.objects.get(name='Recepção'))
+
+        self.medico = user_model.objects.create_user(
+            username='teste-medico',
+            password='senha-de-teste',
+        )
+        self.medico.groups.add(Group.objects.get(name='Médicos'))
+
+    def test_reception_login_redirects_to_dashboard_with_allowed_sections(self):
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': 'teste-recepcao',
+                'password': 'senha-de-teste',
+            },
+        )
+
+        self.assertRedirects(response, reverse('recepcionista:painel'))
+        response = self.client.get(reverse('recepcionista:painel'))
+        self.assertContains(response, 'Painel da Recepção')
+        self.assertContains(response, 'Listar pessoas')
+        self.assertContains(response, 'Listar consultas')
+        self.assertContains(response, 'Criar pessoa')
+        self.assertContains(response, 'Criar consulta')
+        self.assertContains(response, 'Pessoas')
+        self.assertContains(response, 'Consultas')
+        self.assertNotContains(response, 'Ver médicos')
+        self.assertNotContains(response, 'Ver especialidades')
+        self.assertNotContains(response, reverse('medico:lista_medicos'))
+        self.assertNotContains(response, reverse('medico:lista_especialidades'))
+        self.assertNotContains(response, 'Prontuários')
+        self.assertNotContains(response, 'Recepcionistas')
+        self.assertNotContains(response, 'Faça um agendamento')
+        self.assertNotContains(response, 'Início')
+
+        response = self.client.get(reverse('pessoa:lista_pessoas'))
+        self.assertNotContains(response, 'Prontuários')
+        self.assertNotContains(response, 'Recepcionistas')
+
+    def test_other_groups_keep_the_existing_navigation(self):
+        self.client.force_login(self.medico)
+        response = self.client.get(reverse('index'))
+
+        self.assertContains(response, 'Prontuários')
+        self.assertContains(response, 'Recepcionistas')
+        self.assertNotContains(response, 'Painel')
+
+    def test_linking_receptionist_profile_grants_access_to_the_user(self):
+        user = get_user_model().objects.create_user(
+            username='teste-recepcionista-vinculado',
+            password='senha-de-teste',
+        )
+        Recepcionista.objects.create(
+            nome='Recepcionista Vinculada',
+            nascimento='1995-05-10',
+            cpf='98765432100',
+            telefone='11988887777',
+            email='vinculada@example.com',
+            sexo='F',
+            usuario=user,
+        )
+
+        self.client.force_login(user)
+        response = self.client.get(reverse('pessoa:lista_pessoas'))
+
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(
+            reverse('login'),
+            {'username': user.username, 'password': 'senha-de-teste'},
+        )
+        self.assertRedirects(response, reverse('recepcionista:painel'))
+
+    def test_dashboard_is_restricted_to_reception_group(self):
+        self.client.force_login(self.medico)
+        response = self.client.get(reverse('recepcionista:painel'))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, '403.html')
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        response = self.client.get(reverse('pessoa:lista_pessoas'))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response.url,
+            f"{reverse('login')}?next={reverse('pessoa:lista_pessoas')}",
+        )
+
+    def test_recepcao_can_manage_people_and_consultas_but_gets_403_elsewhere(self):
+        self.client.force_login(self.recepcao)
+        allowed_views = (
+            'pessoa:lista_pessoas',
+            'pessoa:adicionar_pessoa',
+            'consulta:lista_consultas',
+            'consulta:adicionar_consulta',
+        )
+        for name in allowed_views:
+            with self.subTest(view=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+        for name in (
+            'pessoa:detalhar_pessoa',
+            'pessoa:editar_pessoa',
+            'pessoa:excluir_pessoa',
+            'consulta:detalhar_consulta',
+            'consulta:editar_consulta',
+            'consulta:excluir_consulta',
+        ):
+            with self.subTest(view=name):
+                response = self.client.get(reverse(name, args=[999]))
+                self.assertEqual(response.status_code, 404)
+
+        denied_views = (
+            'medico:lista_medicos',
+            'medico:lista_especialidades',
+            'medico:adicionar_medico',
+            'medico:adicionar_especialidade',
+            'prontuario:lista_prontuarios',
+            'recepcionista:lista_recepcionistas',
+        )
+        for name in denied_views:
+            with self.subTest(view=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 403)
+                self.assertTemplateUsed(response, '403.html')
+
+    def test_medicos_can_view_clinical_data_and_manage_prontuarios_only(self):
+        self.client.force_login(self.medico)
+        allowed_views = (
+            'pessoa:lista_pessoas',
+            'medico:lista_medicos',
+            'medico:lista_especialidades',
+            'consulta:lista_consultas',
+            'prontuario:lista_prontuarios',
+            'prontuario:adicionar_prontuario',
+        )
+        for name in allowed_views:
+            with self.subTest(view=name):
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+        denied_views = (
+            'pessoa:adicionar_pessoa',
+            'medico:adicionar_medico',
+            'medico:adicionar_especialidade',
+            'consulta:adicionar_consulta',
+            'recepcionista:lista_recepcionistas',
+        )
+        for name in denied_views:
+            with self.subTest(view=name):
+                response = self.client.get(reverse(name))
+                self.assertEqual(response.status_code, 403)
+                self.assertTemplateUsed(response, '403.html')

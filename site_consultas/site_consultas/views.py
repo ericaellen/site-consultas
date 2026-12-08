@@ -8,6 +8,10 @@ def index(request):
     return render(request, 'index.html')
 
 
+def permission_denied(request, exception=None):
+    return render(request, '403.html', status=403)
+
+
 def login_view(request):
     if request.method == 'POST':
         username = request.POST.get('username', '')
@@ -16,6 +20,8 @@ def login_view(request):
 
         if user is not None:
             login(request, user)
+            if user.groups.filter(name='Recepção').exists():
+                return redirect('recepcionista:painel')
             return redirect(settings.LOGIN_REDIRECT_URL)
 
         return render(request, 'autenticacao/login.html', {

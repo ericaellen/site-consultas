@@ -12,6 +12,12 @@ from .models import Pessoa
 
 class PessoaViewsTests(TestCase):
     def setUp(self):
+        admin = get_user_model().objects.create_superuser(
+            username='admin-pessoa-teste',
+            email='admin-pessoa@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(admin)
         self.pessoa = Pessoa.objects.create(
             nome='Pessoa de teste',
             nascimento=date(1990, 1, 1),

@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -8,7 +9,17 @@ from pessoa.models import Pessoa
 from .models import Especialidade, Medico
 
 
-class ViewsNotFoundTests(TestCase):
+class AuthenticatedTestCase(TestCase):
+    def setUp(self):
+        admin = get_user_model().objects.create_superuser(
+            username='admin-medico-teste',
+            email='admin-medico@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(admin)
+
+
+class ViewsNotFoundTests(AuthenticatedTestCase):
     def test_list_pages_render_with_namespaced_urls(self):
         for name in ('lista_medicos', 'lista_especialidades'):
             with self.subTest(view=name):
@@ -22,7 +33,7 @@ class ViewsNotFoundTests(TestCase):
                 self.assertEqual(response.status_code, 404)
 
 
-class MedicoAndEspecialidadeMessagesTests(TestCase):
+class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
     def test_especialidade_crud_and_invalid_form_show_messages(self):
         response = self.client.post(
             reverse('medico:adicionar_especialidade'),

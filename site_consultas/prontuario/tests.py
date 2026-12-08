@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -11,6 +12,12 @@ from .models import Prontuario
 
 class ProntuarioViewsTests(TestCase):
     def setUp(self):
+        admin = get_user_model().objects.create_superuser(
+            username='admin-prontuario-teste',
+            email='admin-prontuario@example.com',
+            password='senha-de-teste',
+        )
+        self.client.force_login(admin)
         self.pessoa = Pessoa.objects.create(
             nome='Paciente de teste',
             nascimento=date(1990, 1, 1),

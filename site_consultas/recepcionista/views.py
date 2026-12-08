@@ -1,10 +1,22 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import RecepcionistaForm
 from .models import Recepcionista
 
 
+@login_required
+def painel(request):
+    if not request.user.groups.filter(name='Recepção').exists():
+        raise PermissionDenied
+
+    return render(request, 'recepcionista/painel.html')
+
+
+@login_required
+@permission_required('recepcionista.view_recepcionista', raise_exception=True)
 def lista_recepcionistas(request):
     recepcionistas = Recepcionista.objects.all()
     return render(
@@ -14,6 +26,8 @@ def lista_recepcionistas(request):
     )
 
 
+@login_required
+@permission_required('recepcionista.view_recepcionista', raise_exception=True)
 def detalhar_recepcionista(request, id):
     recepcionista = get_object_or_404(Recepcionista, id=id)
     return render(
@@ -23,6 +37,8 @@ def detalhar_recepcionista(request, id):
     )
 
 
+@login_required
+@permission_required('recepcionista.add_recepcionista', raise_exception=True)
 def adicionar_recepcionista(request):
     if request.method == 'POST':
         form = RecepcionistaForm(request.POST)
@@ -43,6 +59,8 @@ def adicionar_recepcionista(request):
     })
 
 
+@login_required
+@permission_required('recepcionista.change_recepcionista', raise_exception=True)
 def editar_recepcionista(request, id):
     recepcionista = get_object_or_404(Recepcionista, id=id)
     if request.method == 'POST':
@@ -64,6 +82,8 @@ def editar_recepcionista(request, id):
     })
 
 
+@login_required
+@permission_required('recepcionista.delete_recepcionista', raise_exception=True)
 def excluir_recepcionista(request, id):
     recepcionista = get_object_or_404(Recepcionista, id=id)
     if request.method == 'POST':

@@ -1,15 +1,20 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import EspecialidadeForm, MedicoForm
 from .models import Especialidade, Medico
 
+@login_required
+@permission_required('medico.view_especialidade', raise_exception=True)
 def lista_especialidades(request):
     # Busca todas as especialidades cadastradas para mostrar na lista.
     especialidades = Especialidade.objects.all()
     return render(request, 'medico/especialidades/lista.html', {'especialidades': especialidades})
 
 
+@login_required
+@permission_required('medico.add_especialidade', raise_exception=True)
 def adicionar_especialidade(request):
     # Se o formulário foi enviado, usa os dados recebidos para criar a especialidade.
     if request.method == 'POST':
@@ -31,6 +36,8 @@ def adicionar_especialidade(request):
     })
 
 
+@login_required
+@permission_required('medico.view_especialidade', raise_exception=True)
 def detalhar_especialidade(request, id):
     # Busca a especialidade pelo ID recebido na URL.
     especialidade = get_object_or_404(Especialidade, id=id)
@@ -38,6 +45,8 @@ def detalhar_especialidade(request, id):
     return render(request, 'medico/especialidades/detalhar.html', {'especialidade': especialidade})
 
 
+@login_required
+@permission_required('medico.change_especialidade', raise_exception=True)
 def editar_especialidade(request, id):
     # Busca o registro que será alterado.
     especialidade = get_object_or_404(Especialidade, id=id)
@@ -61,6 +70,8 @@ def editar_especialidade(request, id):
     })
 
 
+@login_required
+@permission_required('medico.delete_especialidade', raise_exception=True)
 def excluir_especialidade(request, id):
     # Busca o registro que será exibido na página de confirmação.
     especialidade = get_object_or_404(Especialidade, id=id)
@@ -73,12 +84,16 @@ def excluir_especialidade(request, id):
     return render(request, 'medico/especialidades/excluir.html', {'especialidade': especialidade})
 
 #PARTE DE MEDICOS
+@login_required
+@permission_required('medico.view_medico', raise_exception=True)
 def lista_medicos(request):
     # Busca os médicos cadastrados para mostrar na lista.
     medicos = Medico.objects.all()
     return render(request, 'medico/lista.html', {'medicos': medicos})
 
 
+@login_required
+@permission_required('medico.add_medico', raise_exception=True)
 def adicionar_medico(request):
     # No envio do formulário, valida e salva os dados do médico.
     if request.method == 'POST':
@@ -100,12 +115,16 @@ def adicionar_medico(request):
     })
 
 
+@login_required
+@permission_required('medico.view_medico', raise_exception=True)
 def detalhar_medico(request, id):
     # Busca o médico pelo ID e envia seus dados ao template.
     medico = get_object_or_404(Medico, id=id)
     return render(request, 'medico/detalhar.html', {'medico': medico})
 
 
+@login_required
+@permission_required('medico.change_medico', raise_exception=True)
 def editar_medico(request, id):
     # Busca o médico que será editado.
     medico = get_object_or_404(Medico, id=id)
@@ -130,6 +149,8 @@ def editar_medico(request, id):
     })
 
 
+@login_required
+@permission_required('medico.delete_medico', raise_exception=True)
 def excluir_medico(request, id):
     # Busca o médico que será exibido na confirmação.
     medico = get_object_or_404(Medico, id=id)

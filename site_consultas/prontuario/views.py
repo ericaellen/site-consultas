@@ -1,10 +1,13 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ProntuarioForm
 from .models import Prontuario
 
 
+@login_required
+@permission_required('prontuario.view_prontuario', raise_exception=True)
 def lista_prontuarios(request):
     prontuarios = Prontuario.objects.select_related(
         'consulta__pessoa',
@@ -15,6 +18,8 @@ def lista_prontuarios(request):
     })
 
 
+@login_required
+@permission_required('prontuario.view_prontuario', raise_exception=True)
 def detalhar_prontuario(request, id):
     prontuario = get_object_or_404(
         Prontuario.objects.select_related('consulta__pessoa', 'consulta__medico'),
@@ -25,6 +30,8 @@ def detalhar_prontuario(request, id):
     })
 
 
+@login_required
+@permission_required('prontuario.add_prontuario', raise_exception=True)
 def adicionar_prontuario(request):
     if request.method == 'POST':
         form = ProntuarioForm(request.POST)
@@ -42,6 +49,8 @@ def adicionar_prontuario(request):
     })
 
 
+@login_required
+@permission_required('prontuario.change_prontuario', raise_exception=True)
 def editar_prontuario(request, id):
     prontuario = get_object_or_404(Prontuario, id=id)
     if request.method == 'POST':
@@ -60,6 +69,8 @@ def editar_prontuario(request, id):
     })
 
 
+@login_required
+@permission_required('prontuario.delete_prontuario', raise_exception=True)
 def excluir_prontuario(request, id):
     prontuario = get_object_or_404(Prontuario, id=id)
     if request.method == 'POST':

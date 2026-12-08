@@ -1,21 +1,28 @@
 from django.db.models.deletion import ProtectedError
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import PessoaForm
 from .models import Pessoa
 
 
+@login_required
+@permission_required('pessoa.view_pessoa', raise_exception=True)
 def lista_pessoas(request):
     # Busca todas as pessoas para mostrar na lista.
     pessoas = Pessoa.objects.all()
     return render(request, 'pessoa/lista.html', {'pessoas': pessoas})
 
 
+@login_required
+@permission_required('pessoa.view_pessoa', raise_exception=True)
 def detalhar_pessoa(request, id):
     pessoa = get_object_or_404(Pessoa, id=id)
     return render(request, 'pessoa/detalhar.html', {'pessoa': pessoa})
 
 
+@login_required
+@permission_required('pessoa.add_pessoa', raise_exception=True)
 def adicionar_pessoa(request):
     # No envio, valida os dados antes de salvar a pessoa.
     if request.method == 'POST':
@@ -35,6 +42,8 @@ def adicionar_pessoa(request):
     })
 
 
+@login_required
+@permission_required('pessoa.change_pessoa', raise_exception=True)
 def editar_pessoa(request, id):
     pessoa = get_object_or_404(Pessoa, id=id)
     if request.method == 'POST':
@@ -55,6 +64,8 @@ def editar_pessoa(request, id):
     })
 
 
+@login_required
+@permission_required('pessoa.delete_pessoa', raise_exception=True)
 def excluir_pessoa(request, id):
     pessoa = get_object_or_404(Pessoa, id=id)
     if request.method == 'POST':
