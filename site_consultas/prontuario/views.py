@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ProntuarioForm
@@ -36,7 +37,12 @@ def adicionar_prontuario(request):
     if request.method == 'POST':
         form = ProntuarioForm(request.POST)
         if form.is_valid():
-            form.save()
+            with transaction.atomic():
+                prontuario = form.save()
+                consulta = prontuario.consulta
+                if consulta.status == 'agendada':
+                    consulta.status = 'realizada'
+                    consulta.save(update_fields=['status'])
             messages.success(request, 'Prontuário cadastrado com sucesso.')
             return redirect('prontuario:lista_prontuarios')
         messages.error(request, 'Não foi possível cadastrar o prontuário. Verifique os dados.')

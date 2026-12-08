@@ -26,6 +26,21 @@
                 </div>
             </div>
         </div>
+        {% if perms.medico.view_medico or perms.medico.view_especialidade %}
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Médicos e especialidades</h2>
+                    {% if perms.medico.view_medico %}
+                    <a class="btn btn-outline-primary mr-2" href="{% url 'medico:lista_medicos' %}">Listar médicos</a>
+                    {% endif %}
+                    {% if perms.medico.view_especialidade %}
+                    <a class="btn btn-outline-primary" href="{% url 'medico:lista_especialidades' %}">Listar especialidades</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
     <p class="text-muted mt-3">Para ver, editar ou excluir um registro, abra sua lista.</p>
 </section>

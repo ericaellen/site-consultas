@@ -103,6 +103,27 @@ class ProntuarioViewsTests(TestCase):
         self.assertContains(response, 'Prontuário excluído com sucesso.')
         self.assertFalse(Prontuario.objects.filter(pk=prontuario.id).exists())
 
+    def test_creating_prontuario_marks_scheduled_consulta_as_realizada(self):
+        consulta_agendada = Consulta.objects.create(
+            dataHora=datetime(2025, 1, 3, 10, 0),
+            status='agendada',
+            pessoa=self.pessoa,
+            medico=self.medico,
+        )
+
+        response = self.client.post(
+            reverse('prontuario:adicionar_prontuario'),
+            {
+                'consulta': consulta_agendada.id,
+                'diagnostico': 'Diagnóstico da consulta agendada',
+                'prescricao': 'Prescrição da consulta agendada',
+            },
+        )
+
+        self.assertRedirects(response, reverse('prontuario:lista_prontuarios'))
+        consulta_agendada.refresh_from_db()
+        self.assertEqual(consulta_agendada.status, 'realizada')
+
     def test_create_rejects_consulta_that_already_has_prontuario(self):
         response = self.client.post(
             reverse('prontuario:adicionar_prontuario'),
