@@ -14,6 +14,8 @@
                 <dd class="col-sm-8">{{ pessoa.nome }}</dd>
                 <dt class="col-sm-4">Nascimento</dt>
                 <dd class="col-sm-8">{{ pessoa.nascimento|date:'d/m/Y' }}</dd>
+                <dt class="col-sm-4">Sexo</dt>
+                <dd class="col-sm-8">{{ pessoa.get_sexo_display }}</dd>
                 <dt class="col-sm-4">CPF</dt>
                 <dd class="col-sm-8">{{ pessoa.cpf }}</dd>
                 <dt class="col-sm-4">Telefone</dt>
