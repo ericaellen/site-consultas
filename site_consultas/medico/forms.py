@@ -14,8 +14,18 @@ class MedicoForm(ModelForm):
         model = Medico
         fields = ['nome', 'nascimento', 'cpf', 'telefone', 'email', 'crm', 'usuario']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
 
 class EspecialidadeForm(ModelForm):
     class Meta:
         model = Especialidade
         fields = ['nome']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'

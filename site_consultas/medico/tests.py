@@ -32,6 +32,41 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
                 response = self.client.get(reverse(f'medico:{name}', args=[999]))
                 self.assertEqual(response.status_code, 404)
 
+    def test_medico_and_especialidade_templates_use_bootstrap_components(self):
+        especialidade = Especialidade.objects.create(nome='Cardiologia')
+        medico = Medico.objects.create(
+            nome='Médico de teste',
+            nascimento=date(1980, 1, 1),
+            cpf='12345678901',
+            email='medico-bootstrap@example.com',
+            crm='CRM-BOOTSTRAP',
+        )
+        medico.especialidades.add(especialidade)
+
+        for route in ('medico:lista_medicos', 'medico:lista_especialidades'):
+            with self.subTest(list=route):
+                response = self.client.get(reverse(route))
+                self.assertContains(response, 'table-responsive')
+                self.assertContains(response, 'table table-striped table-hover mb-0')
+                self.assertContains(response, 'btn btn-info btn-sm')
+
+        for route in (
+            'medico:adicionar_medico',
+            'medico:adicionar_especialidade',
+        ):
+            with self.subTest(form=route):
+                response = self.client.get(reverse(route))
+                self.assertContains(response, 'form-control')
+                self.assertContains(response, 'card shadow-sm')
+
+        for route, object_id in (
+            ('medico:detalhar_medico', medico.id),
+            ('medico:detalhar_especialidade', especialidade.id),
+        ):
+            with self.subTest(detail=route):
+                response = self.client.get(reverse(route, args=[object_id]))
+                self.assertContains(response, 'card shadow-sm')
+
 
 class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
     def test_especialidade_crud_and_invalid_form_show_messages(self):

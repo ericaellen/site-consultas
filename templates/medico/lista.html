@@ -1,23 +1,26 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Médicos</h1>
-    <p>
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <h1 class="h2 mb-3 mb-md-0">Médicos</h1>
+        <div class="d-flex flex-wrap">
         {% if perms.medico.add_medico %}
-        <a class="btn btn-primary mb-3" href="{% url 'medico:adicionar_medico' %}">
+        <a class="btn btn-primary mb-2 mb-md-0 mr-2" href="{% url 'medico:adicionar_medico' %}">
             Adicionar médico
         </a>
         {% endif %}
         {% if perms.medico.view_especialidade %}
-        <a class="btn btn-outline-secondary mb-3" href="{% url 'medico:lista_especialidades' %}">
+        <a class="btn btn-outline-secondary mb-2 mb-md-0" href="{% url 'medico:lista_especialidades' %}">
             Ver especialidades
         </a>
         {% endif %}
-    </p>
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped table-hover">
-            <thead>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover mb-0">
+            <thead class="thead-light">
                 <tr>
                     <th>Nome</th>
                     <th>CRM</th>
@@ -51,11 +54,12 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">Nenhum médico cadastrado.</td>
+                    <td class="text-center text-muted py-4" colspan="4">Nenhum médico cadastrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>
-        </table>
+            </table>
+        </div>
     </div>
 </div>
 {% endblock %}
