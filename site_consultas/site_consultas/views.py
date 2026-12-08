@@ -5,7 +5,7 @@ from django.views.decorators.http import require_POST
 
 
 def index(request):
-    return render(request, 'index.html')
+    return render(request, 'index.html', {'is_homepage': True})
 
 
 def permission_denied(request, exception=None):

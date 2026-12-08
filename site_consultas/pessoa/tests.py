@@ -53,6 +53,19 @@ class PessoaViewsTests(TestCase):
         )
         self.assertContains(response, 'card shadow-sm')
 
+    def test_logout_works_from_pessoa_detail_page(self):
+        response = self.client.get(
+            reverse('pessoa:detalhar_pessoa', args=[self.pessoa.id])
+        )
+        self.assertContains(response, 'class="menu_logout_form"')
+        self.assertContains(response, 'action="/logout/"')
+        self.assertContains(response, 'class="auth_action"')
+        self.assertContains(response, '>Sair</button>')
+
+        response = self.client.post(reverse('logout'))
+        self.assertRedirects(response, reverse('index'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
     def test_missing_pessoa_returns_404(self):
         for name in ('detalhar_pessoa', 'editar_pessoa', 'excluir_pessoa'):
             with self.subTest(view=name):
@@ -160,6 +173,24 @@ class AuthenticationViewsTests(TestCase):
         response = self.client.get(reverse('index'))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
         self.assertContains(response, 'Sair')
+
+    def test_homepage_is_available_at_root_and_index_html(self):
+        for path in ('/', '/index.html'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, 'index.html')
+                self.assertContains(response, 'href="/login/">Entrar')
+                self.assertContains(response, 'class="main_nav public_nav"')
+                self.assertContains(response, 'class="menu_nav public_menu"')
+                self.assertContains(response, 'href="/#inicio">Início')
+                self.assertContains(response, 'href="/#servicos">Serviços')
+                self.assertContains(response, 'href="/#sobre-nos">Sobre nós')
+
+        self.client.force_login(self.user)
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'href="/login/">Entrar')
 
     def test_invalid_login_shows_error(self):
         response = self.client.post(reverse('login'), {
