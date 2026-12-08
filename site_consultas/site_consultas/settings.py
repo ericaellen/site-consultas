@@ -41,7 +41,8 @@ INSTALLED_APPS = [
     'pessoa.apps.PessoaConfig',
     'consulta',
     'medico',
-    'prontuario'
+    'prontuario',
+    'recepcionista',
 ]
 
 MIDDLEWARE = [

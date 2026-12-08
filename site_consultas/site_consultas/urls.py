@@ -26,6 +26,7 @@ urlpatterns = [
     path("consulta/", include("consulta.urls")),
     path("medico/", include("medico.urls")),
     path("prontuario/", include("prontuario.urls")),
+    path("recepcionista/", include("recepcionista.urls")),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
 ]
