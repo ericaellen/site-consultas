@@ -1,31 +1,174 @@
 # Site-consultas
 
-*Nome: Érica Ellen Araújo de Barros*
-*Turma: 4ADS*
-*Disciplina: Web I*
-*Prof.: Carlos Anderson*
+Sistema web para gerenciamento de pessoas, médicos, especialidades, consultas e prontuários.
 
-Data: 08/10/2026
-Meu projeto será um sistema web de consultas médicas.
-Realizei para a atividade de hoje:
-- Implementei o CRUD completo de pessoas;
-- Implementei o CRUD completo de médicos, incluindo a seleção de especialidades;
-- Implementei o CRUD completo de especialidades;
-- Implementei o CRUD completo de consultas, vinculando cada consulta a uma pessoa e a um médico;
-- Nas telas de detalhe, exibo as informações completas dos registros e seus relacionamentos.
+## Informações acadêmicas
 
-## Carregar dados de teste
+- Autora: Érica Ellen Araújo de Barros
+- Turma: 4ADS
+- Disciplina: Web I
+- Professor: Carlos Anderson
+- Data inicial: 08/10/2026
 
-O arquivo `site_consultas/pessoa/fixtures/dados_teste.json` contém dados fictícios
-de pessoas, médicos, especialidades, consultas e prontuários. Ele também inclui
-as relações entre médicos e especialidades. Não contém usuários nem senhas.
+## Funcionalidades
 
-Na raiz do repositório, com o ambiente virtual ativado, execute:
+- CRUD de pessoas.
+- CRUD de médicos e associação com especialidades.
+- CRUD de especialidades.
+- CRUD de consultas, vinculando pessoa e médico.
+- CRUD de prontuários.
+- Login e controle de acesso por grupos.
+- Telas de detalhe com relacionamentos entre os registros.
 
-```powershell
-python .\site_consultas\manage.py migrate
-python .\site_consultas\manage.py loaddata site_consultas\pessoa\fixtures\dados_teste.json
+## Tecnologias
+
+- Python 3.12
+- Django 6.1
+- SQLite
+- HTML, CSS e JavaScript
+
+## Instalação
+
+Execute os comandos a partir da raiz do repositório.
+
+### Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
 
-Carregue a fixture em um banco de desenvolvimento vazio ou faça backup antes:
-ela usa chaves primárias fixas e pode conflitar com registros já existentes.
+### Windows
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+Se o PowerShell bloquear a ativação, execute `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` e tente novamente.
+
+## Preparação do banco de dados
+
+Acesse a pasta do projeto Django e aplique todas as migrations:
+
+```bash
+cd site_consultas
+python manage.py migrate
+```
+
+Na raiz do repositório, o mesmo comando pode ser executado assim:
+
+```bash
+python site_consultas/manage.py migrate
+```
+
+Depois, configure os grupos e suas permissões:
+
+```bash
+cd site_consultas
+python manage.py criar_grupos
+```
+
+Os grupos criados são:
+
+- `Recepção`: gerencia pessoas e consultas; possui acesso de visualização a médicos e especialidades.
+- `Médicos`: visualiza pessoas, médicos, especialidades e consultas; gerencia prontuários.
+
+## Dados de teste
+
+O arquivo `site_consultas/pessoa/fixtures/dados_teste.json` contém pessoas, médicos, especialidades, consultas e prontuários fictícios. Ele não contém contas de autenticação.
+
+Carregue os dados apenas em um banco de desenvolvimento vazio ou faça backup antes, pois a fixture usa chaves primárias fixas e pode haver conflito com registros existentes:
+
+```bash
+cd site_consultas
+python manage.py loaddata pessoa/fixtures/dados_teste.json
+```
+
+Na raiz do repositório, use:
+
+```bash
+python site_consultas/manage.py loaddata site_consultas/pessoa/fixtures/dados_teste.json
+```
+
+## Usuários de teste
+
+A fixture não cria usuários nem senhas. Após carregar os dados e configurar os grupos, execute:
+
+```bash
+cd site_consultas
+python manage.py criar_usuarios
+```
+
+Esse comando cria contas para médicos e recepcionistas cadastrados que ainda não tenham usuário vinculado. O usuário usa o primeiro nome do cadastro, sem acentos e em letras minúsculas. Todos recebem a senha:
+
+```text
+consultas123
+```
+
+Os médicos da fixture são vinculados às pessoas `Marina Duarte` e `Paulo Nunes`. Quando o comando cria as contas, os usuários esperados são:
+
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Médico | `marina` | `consultas123` |
+| Médico | `paulo` | `consultas123` |
+
+A disponibilidade dessas contas depende da execução do comando `criar_usuarios` e da carga da fixture. Não há recepcionista ou usuário administrador na fixture.
+
+Para criar uma conta administrativa local:
+
+```bash
+cd site_consultas
+python manage.py createsuperuser
+```
+
+## Executar o projeto
+
+Com o ambiente virtual ativado e dentro da pasta `site_consultas`:
+
+```bash
+python manage.py runserver
+```
+
+Acesse:
+
+- Aplicação: http://127.0.0.1:8000/
+- Administração Django: http://127.0.0.1:8000/admin/
+
+Para encerrar o servidor, pressione `Ctrl+C`.
+
+## Divisão das responsabilidades
+
+### Recepção
+
+- Cadastrar, consultar, editar e excluir pessoas.
+- Consultar médicos e especialidades.
+- Cadastrar, consultar, editar e excluir consultas.
+
+### Médicos
+
+- Consultar pessoas, médicos e especialidades.
+- Consultar consultas destinadas ao sistema.
+- Cadastrar, consultar, editar e excluir prontuários.
+
+Os usuários vinculados a recepcionistas ou médicos recebem automaticamente o grupo correspondente ao salvar o cadastro.
+
+## Testes
+
+Na pasta `site_consultas`, execute:
+
+```bash
+python manage.py test
+```
+
+## Créditos do template
+
+A interface utiliza o template visual **Dr PRO**, adaptado e integrado ao Django. Mantêm-se os créditos e licenças dos recursos inclusos, como Bootstrap, Owl Carousel, jQuery UI, jQuery, Font Awesome, GreenSock, Parallax e demais bibliotecas presentes na pasta `static/plugins`.
+
+## Licença
+
+Consulte o arquivo `LICENSE` para as informações de licença deste projeto.
