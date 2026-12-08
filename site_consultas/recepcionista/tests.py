@@ -141,6 +141,7 @@ class RolePermissionsTests(TestCase):
         self.assertRedirects(response, reverse('recepcionista:painel'))
         response = self.client.get(reverse('recepcionista:painel'))
         self.assertContains(response, 'Painel da Recepção')
+        self.assertContains(response, '<footer class="footer">', html=False)
         self.assertContains(response, 'Listar pessoas')
         self.assertContains(response, 'Listar consultas')
         self.assertContains(response, 'Criar pessoa')
@@ -164,9 +165,15 @@ class RolePermissionsTests(TestCase):
         self.client.force_login(self.outro_usuario)
         response = self.client.get(reverse('index'))
 
+        self.assertContains(response, '<footer class="footer">', html=False)
         self.assertContains(response, 'Prontuários')
         self.assertContains(response, 'Recepcionistas')
         self.assertNotContains(response, 'Painel Médico')
+
+    def test_login_page_does_not_render_footer(self):
+        response = self.client.get(reverse('login'))
+
+        self.assertNotContains(response, '<footer class="footer">', html=False)
 
     def test_doctor_login_redirects_to_the_permission_scoped_dashboard(self):
         response = self.client.post(
@@ -180,6 +187,7 @@ class RolePermissionsTests(TestCase):
         self.assertRedirects(response, reverse('medico:painel'))
         response = self.client.get(reverse('medico:painel'))
         self.assertContains(response, 'Painel Médico')
+        self.assertContains(response, '<footer class="footer">', html=False)
         for label in (
             'Listar pessoas',
             'Listar médicos',
