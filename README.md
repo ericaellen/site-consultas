@@ -4,7 +4,7 @@ Sistema web para gerenciamento de pessoas, médicos, especialidades, consultas e
 
 ## Informações acadêmicas
 
-- Autora: Érica Ellen Araújo de Barros
+- Dupla: Érica Ellen Araújo de Barros e Maise Santana dos Santos
 - Turma: 4ADS
 - Disciplina: Web I
 - Professor: Carlos Anderson

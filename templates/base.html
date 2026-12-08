@@ -154,9 +154,6 @@
                         <div class="footer_contact">
                             <div class="footer_title">Atendimento</div>
                             <ul class="contact_list">
-                                {% if not is_doctor %}
-                                <li><a href="{% url 'consulta:adicionar_consulta' %}">Agendar consulta</a></li>
-                                {% endif %}
                                 <li><a href="{% url 'consulta:lista_consultas' %}">Ver consultas</a></li>
                             </ul>
                         </div>
@@ -166,16 +163,8 @@
                         <div class="footer_location">
                             <div class="footer_title">Cadastros</div>
                             <ul class="locations_list">
-                                {% if is_receptionist %}
-                                <li><div class="location_text"><a href="{% url 'pessoa:lista_pessoas' %}">Pessoas</a></div></li>
-                                {% elif is_doctor %}
                                 <li><div class="location_text"><a href="{% url 'pessoa:lista_pessoas' %}">Pessoas</a></div></li>
                                 <li><div class="location_text"><a href="{% url 'medico:lista_medicos' %}">Médicos</a></div></li>
-                                {% else %}
-                                <li><div class="location_text"><a href="{% url 'pessoa:lista_pessoas' %}">Pessoas</a></div></li>
-                                <li><div class="location_text"><a href="{% url 'medico:lista_medicos' %}">Médicos</a></div></li>
-                                <li><div class="location_text"><a href="{% url 'recepcionista:lista_recepcionistas' %}">Recepcionistas</a></div></li>
-                                {% endif %}
                             </ul>
                         </div>
                     </div>
@@ -184,40 +173,13 @@
                         <div class="opening_hours">
                             <div class="footer_title">Menu rápido</div>
                             <ul class="opening_hours_list">
-                                {% if is_receptionist %}
-                                <li><a href="{% url 'consulta:lista_consultas' %}">Consultas</a></li>
-                                {% else %}
                                 <li><a href="{% url 'medico:lista_especialidades' %}">Especialidades</a></li>
                                 <li><a href="{% url 'consulta:lista_consultas' %}">Consultas</a></li>
                                 <li><a href="{% url 'prontuario:lista_prontuarios' %}">Prontuários</a></li>
-                                {% endif %}
                             </ul>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="footer_bar">
-            <div class="container">
-                <div class="row"><div class="col">
-                    <div class="footer_bar_content d-flex flex-md-row flex-column align-items-md-center justify-content-start">
-                        <div class="copyright">&copy; {% now "Y" %} Dr PRO — Sistema de Consultas Médicas</div>
-                        <nav class="footer_nav ml-md-auto">
-                            <ul class="d-flex flex-row align-items-center justify-content-start">
-                                <li><a href="{% url 'index' %}">Início</a></li>
-                                {% if is_receptionist %}
-                                <li><a href="{% url 'pessoa:lista_pessoas' %}">Pessoas</a></li>
-                                <li><a href="{% url 'consulta:lista_consultas' %}">Consultas</a></li>
-                                {% else %}
-                                <li><a href="{% url 'pessoa:lista_pessoas' %}">Pessoas</a></li>
-                                <li><a href="{% url 'medico:lista_medicos' %}">Médicos</a></li>
-                                <li><a href="{% url 'consulta:lista_consultas' %}">Consultas</a></li>
-                                <li><a href="{% url 'prontuario:lista_prontuarios' %}">Prontuários</a></li>
-                                {% endif %}
-                            </ul>
-                        </nav>
-                    </div>
-                </div></div>
             </div>
         </div>
     </footer>
