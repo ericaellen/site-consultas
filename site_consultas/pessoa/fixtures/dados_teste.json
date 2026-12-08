@@ -1,0 +1,183 @@
+[
+{
+  "model": "pessoa.pessoa",
+  "pk": 1,
+  "fields": {
+    "nome": "Ana Souza",
+    "nascimento": "1992-04-12",
+    "cpf": "90000000001",
+    "telefone": "11900000001",
+    "email": "ana.souza@example.com",
+    "sexo": "F"
+  }
+},
+{
+  "model": "pessoa.pessoa",
+  "pk": 2,
+  "fields": {
+    "nome": "Bruno Lima",
+    "nascimento": "1985-09-03",
+    "cpf": "90000000002",
+    "telefone": "11900000002",
+    "email": "bruno.lima@example.com",
+    "sexo": "M"
+  }
+},
+{
+  "model": "pessoa.pessoa",
+  "pk": 3,
+  "fields": {
+    "nome": "Carolina Alves",
+    "nascimento": "2001-01-27",
+    "cpf": "90000000003",
+    "telefone": "11900000003",
+    "email": "carolina.alves@example.com",
+    "sexo": "F"
+  }
+},
+{
+  "model": "pessoa.pessoa",
+  "pk": 4,
+  "fields": {
+    "nome": "Marina Duarte",
+    "nascimento": "1978-06-08",
+    "cpf": "90000000011",
+    "telefone": "11900000011",
+    "email": "marina.duarte@example.com",
+    "sexo": "F"
+  }
+},
+{
+  "model": "pessoa.pessoa",
+  "pk": 5,
+  "fields": {
+    "nome": "Paulo Nunes",
+    "nascimento": "1982-02-19",
+    "cpf": "90000000012",
+    "telefone": "11900000012",
+    "email": "paulo.nunes@example.com",
+    "sexo": "M"
+  }
+},
+{
+  "model": "medico.medico",
+  "pk": 4,
+  "fields": {
+    "crm": "CRM-TESTE-001",
+    "usuario": null
+  }
+},
+{
+  "model": "medico.medico",
+  "pk": 5,
+  "fields": {
+    "crm": "CRM-TESTE-002",
+    "usuario": null
+  }
+},
+{
+  "model": "medico.especialidade",
+  "pk": 1,
+  "fields": {
+    "nome": "Cirurgia Plástica"
+  }
+},
+{
+  "model": "medico.especialidade",
+  "pk": 2,
+  "fields": {
+    "nome": "Dermatologia Estética"
+  }
+},
+{
+  "model": "medico.especialidade",
+  "pk": 3,
+  "fields": {
+    "nome": "Cirurgia Reparadora"
+  }
+},
+{
+  "model": "medico.medicoespecialidade",
+  "pk": 1,
+  "fields": {
+    "medico": 4,
+    "especialidade": 1
+  }
+},
+{
+  "model": "medico.medicoespecialidade",
+  "pk": 2,
+  "fields": {
+    "medico": 4,
+    "especialidade": 3
+  }
+},
+{
+  "model": "medico.medicoespecialidade",
+  "pk": 3,
+  "fields": {
+    "medico": 5,
+    "especialidade": 2
+  }
+},
+{
+  "model": "consulta.consulta",
+  "pk": 1,
+  "fields": {
+    "dataHora": "2026-12-15T09:00:00",
+    "status": "agendada",
+    "pessoa": 1,
+    "medico": 4
+  }
+},
+{
+  "model": "consulta.consulta",
+  "pk": 2,
+  "fields": {
+    "dataHora": "2026-12-01T10:30:00",
+    "status": "realizada",
+    "pessoa": 2,
+    "medico": 5
+  }
+},
+{
+  "model": "consulta.consulta",
+  "pk": 3,
+  "fields": {
+    "dataHora": "2026-11-20T14:00:00",
+    "status": "cancelada",
+    "pessoa": 3,
+    "medico": 4
+  }
+},
+{
+  "model": "consulta.consulta",
+  "pk": 4,
+  "fields": {
+    "dataHora": "2026-11-10T11:00:00",
+    "status": "realizada",
+    "pessoa": 1,
+    "medico": 5
+  }
+},
+{
+  "model": "prontuario.prontuario",
+  "pk": 1,
+  "fields": {
+    "consulta": 2,
+    "diagnostico": "Acompanhamento dermatológico de cicatriz após procedimento de cirurgia plástica. Evolução registrada para seguimento.",
+    "prescricao": "Plano de cuidados e retorno definidos em consulta pela equipe assistente.",
+    "criado_em": "2026-12-08T15:02:57.991"
+  }
+},
+{
+  "model": "prontuario.prontuario",
+  "pk": 2,
+  "fields": {
+    "consulta": 4,
+    "diagnostico": "Avaliação dermatológica no contexto de planejamento de procedimento estético. Registro clínico para acompanhamento.",
+    "prescricao": "Conduta e orientações pré-procedimento registradas pelo médico responsável.",
+    "criado_em": "2026-12-08T15:02:57.998"
+  }
+}
+]
