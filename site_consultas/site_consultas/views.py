@@ -22,6 +22,8 @@ def login_view(request):
             login(request, user)
             if user.groups.filter(name='Recepção').exists():
                 return redirect('recepcionista:painel')
+            if user.groups.filter(name='Médicos').exists():
+                return redirect('medico:painel')
             return redirect(settings.LOGIN_REDIRECT_URL)
 
         return render(request, 'autenticacao/login.html', {

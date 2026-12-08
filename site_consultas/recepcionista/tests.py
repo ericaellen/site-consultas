@@ -1,3 +1,4 @@
+from datetime import datetime
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -6,6 +7,9 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
+from consulta.models import Consulta
+from medico.models import Especialidade, Medico
+from pessoa.models import Pessoa
 from .models import Recepcionista
 
 
@@ -117,6 +121,11 @@ class RolePermissionsTests(TestCase):
         )
         self.medico.groups.add(Group.objects.get(name='Médicos'))
 
+        self.outro_usuario = user_model.objects.create_user(
+            username='teste-sem-grupo',
+            password='senha-de-teste',
+        )
+
     def test_reception_login_redirects_to_dashboard_with_allowed_sections(self):
         response = self.client.post(
             reverse('login'),
@@ -149,12 +158,47 @@ class RolePermissionsTests(TestCase):
         self.assertNotContains(response, 'Recepcionistas')
 
     def test_other_groups_keep_the_existing_navigation(self):
-        self.client.force_login(self.medico)
+        self.client.force_login(self.outro_usuario)
         response = self.client.get(reverse('index'))
 
         self.assertContains(response, 'Prontuários')
         self.assertContains(response, 'Recepcionistas')
-        self.assertNotContains(response, 'Painel')
+        self.assertNotContains(response, 'Painel Médico')
+
+    def test_doctor_login_redirects_to_the_permission_scoped_dashboard(self):
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': 'teste-medico',
+                'password': 'senha-de-teste',
+            },
+        )
+
+        self.assertRedirects(response, reverse('medico:painel'))
+        response = self.client.get(reverse('medico:painel'))
+        self.assertContains(response, 'Painel Médico')
+        for label in (
+            'Listar pessoas',
+            'Listar médicos',
+            'Listar especialidades',
+            'Listar consultas',
+            'Listar prontuários',
+            'Criar prontuário',
+        ):
+            with self.subTest(label=label):
+                self.assertContains(response, label)
+
+        for route in (
+            'pessoa:adicionar_pessoa',
+            'medico:adicionar_medico',
+            'medico:adicionar_especialidade',
+            'consulta:adicionar_consulta',
+            'recepcionista:lista_recepcionistas',
+        ):
+            with self.subTest(route=route):
+                self.assertNotContains(response, reverse(route))
+        self.assertNotContains(response, 'Faça um agendamento')
+        self.assertNotContains(response, 'Início')
 
     def test_linking_receptionist_profile_grants_access_to_the_user(self):
         user = get_user_model().objects.create_user(
@@ -181,9 +225,39 @@ class RolePermissionsTests(TestCase):
         )
         self.assertRedirects(response, reverse('recepcionista:painel'))
 
+    def test_linking_doctor_profile_grants_access_to_the_user(self):
+        user = get_user_model().objects.create_user(
+            username='teste-medico-vinculado',
+            password='senha-de-teste',
+        )
+        Medico.objects.create(
+            nome='Médico Vinculado',
+            nascimento='1980-01-01',
+            cpf='12345678912',
+            telefone='11988887777',
+            email='medico-vinculado@example.com',
+            sexo='M',
+            crm='CRM-VINCULADO',
+            usuario=user,
+        )
+
+        self.assertTrue(user.groups.filter(name='Médicos').exists())
+        response = self.client.post(
+            reverse('login'),
+            {'username': user.username, 'password': 'senha-de-teste'},
+        )
+        self.assertRedirects(response, reverse('medico:painel'))
+
     def test_dashboard_is_restricted_to_reception_group(self):
         self.client.force_login(self.medico)
         response = self.client.get(reverse('recepcionista:painel'))
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTemplateUsed(response, '403.html')
+
+    def test_doctor_dashboard_is_restricted_to_doctor_group(self):
+        self.client.force_login(self.recepcao)
+        response = self.client.get(reverse('medico:painel'))
 
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, '403.html')
@@ -238,6 +312,7 @@ class RolePermissionsTests(TestCase):
     def test_medicos_can_view_clinical_data_and_manage_prontuarios_only(self):
         self.client.force_login(self.medico)
         allowed_views = (
+            'medico:painel',
             'pessoa:lista_pessoas',
             'medico:lista_medicos',
             'medico:lista_especialidades',
@@ -261,3 +336,80 @@ class RolePermissionsTests(TestCase):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 403)
                 self.assertTemplateUsed(response, '403.html')
+
+    def test_doctors_only_see_permitted_actions_on_read_only_sections(self):
+        pessoa = Pessoa.objects.create(
+            nome='Paciente para médico',
+            nascimento='1990-01-01',
+            cpf='12345678901',
+            telefone='11988887777',
+            email='paciente-medico@example.com',
+            sexo='F',
+        )
+        especialidade = Especialidade.objects.create(nome='Clínica teste')
+        medico = Medico.objects.create(
+            nome='Médico para teste',
+            nascimento='1980-01-01',
+            cpf='12345678902',
+            telefone='11988887778',
+            email='medico-teste@example.com',
+            sexo='M',
+            crm='CRM-ROLE-TEST',
+        )
+        medico.especialidades.add(especialidade)
+        consulta = Consulta.objects.create(
+            dataHora=datetime(2025, 1, 1, 10, 0),
+            status='agendada',
+            pessoa=pessoa,
+            medico=medico,
+        )
+        self.client.force_login(self.medico)
+
+        pages = (
+            (
+                'pessoa:lista_pessoas',
+                'pessoa:adicionar_pessoa',
+                'pessoa:editar_pessoa',
+                pessoa.pk,
+            ),
+            (
+                'medico:lista_medicos',
+                'medico:adicionar_medico',
+                'medico:editar_medico',
+                medico.pk,
+            ),
+            (
+                'medico:lista_especialidades',
+                'medico:adicionar_especialidade',
+                'medico:editar_especialidade',
+                especialidade.pk,
+            ),
+            (
+                'consulta:lista_consultas',
+                'consulta:adicionar_consulta',
+                'consulta:editar_consulta',
+                consulta.pk,
+            ),
+        )
+        for list_name, add_name, edit_name, object_id in pages:
+            with self.subTest(page=list_name):
+                response = self.client.get(reverse(list_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, reverse(add_name))
+                self.assertNotContains(response, reverse(edit_name, args=[object_id]))
+
+        detail_pages = (
+            ('pessoa:detalhar_pessoa', pessoa.pk, 'pessoa:editar_pessoa'),
+            ('medico:detalhar_medico', medico.pk, 'medico:editar_medico'),
+            (
+                'medico:detalhar_especialidade',
+                especialidade.pk,
+                'medico:editar_especialidade',
+            ),
+            ('consulta:detalhar_consulta', consulta.pk, 'consulta:editar_consulta'),
+        )
+        for detail_name, object_id, edit_name in detail_pages:
+            with self.subTest(page=detail_name):
+                response = self.client.get(reverse(detail_name, args=[object_id]))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, reverse(edit_name, args=[object_id]))

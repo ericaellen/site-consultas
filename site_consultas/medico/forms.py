@@ -12,7 +12,7 @@ class MedicoForm(ModelForm):
 
     class Meta:
         model = Medico
-        fields = ['nome', 'nascimento', 'cpf', 'telefone', 'email', 'crm']
+        fields = ['nome', 'nascimento', 'cpf', 'telefone', 'email', 'crm', 'usuario']
 
 
 class EspecialidadeForm(ModelForm):

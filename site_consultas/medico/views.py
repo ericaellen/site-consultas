@@ -1,9 +1,19 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import EspecialidadeForm, MedicoForm
 from .models import Especialidade, Medico
+
+
+@login_required
+def painel(request):
+    if not request.user.groups.filter(name='Médicos').exists():
+        raise PermissionDenied
+
+    return render(request, 'medico/painel.html')
+
 
 @login_required
 @permission_required('medico.view_especialidade', raise_exception=True)

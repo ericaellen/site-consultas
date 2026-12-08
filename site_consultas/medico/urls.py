@@ -4,6 +4,7 @@ from . import views
 app_name = 'medico'
 
 urlpatterns = [
+    path('painel/', views.painel, name='painel'),
     path('', views.lista_medicos, name='lista_medicos'),
     path('adicionar/', views.adicionar_medico, name='adicionar_medico'),
     path('<int:id>/', views.detalhar_medico, name='detalhar_medico'),
