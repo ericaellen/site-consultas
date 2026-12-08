@@ -37,6 +37,7 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
         medico = Medico.objects.create(
             nome='Médico de teste',
             nascimento=date(1980, 1, 1),
+            sexo='F',
             cpf='12345678901',
             email='medico-bootstrap@example.com',
             crm='CRM-BOOTSTRAP',
@@ -69,6 +70,8 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
             with self.subTest(detail=route):
                 response = self.client.get(reverse(route, args=[object_id]))
                 self.assertContains(response, 'card shadow-sm')
+                if route == 'medico:detalhar_medico':
+                    self.assertContains(response, 'Feminino')
 
 
 class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
