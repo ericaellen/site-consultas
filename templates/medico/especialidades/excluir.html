@@ -1,15 +1,25 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Excluir especialidade</h1>
-    {% if perms.medico.delete_especialidade %}
-    <p>Tem certeza de que deseja excluir a especialidade "{{ especialidade.nome }}"?</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Confirmar exclusão</button>
-    </form>
-    {% endif %}
-    <p><a href="{% url 'medico:lista_especialidades' %}">Cancelar</a></p>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h4 mb-0">Excluir especialidade</h1>
+                </div>
+                <div class="card-body">
+                    {% if perms.medico.delete_especialidade %}
+                    <p>Tem certeza de que deseja excluir a especialidade "{{ especialidade.nome }}"?</p>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-danger mr-2" type="submit">Confirmar exclusão</button>
+                    </form>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary" href="{% url 'medico:lista_especialidades' %}">Cancelar</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

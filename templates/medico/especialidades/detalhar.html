@@ -1,12 +1,23 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Detalhes da especialidade</h1>
-    <p><strong>Nome:</strong> {{ especialidade.nome }}</p>
-    {% if perms.medico.change_especialidade %}
-    <p><a href="{% url 'medico:editar_especialidade' especialidade.id %}">Editar</a></p>
-    {% endif %}
-    <p><a href="{% url 'medico:lista_especialidades' %}">Voltar para a lista</a></p>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h1 class="h4 mb-0">Detalhes da especialidade</h1>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Nome</dt>
+                <dd class="col-sm-8">{{ especialidade.nome }}</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-white">
+            {% if perms.medico.change_especialidade %}
+            <a class="btn btn-primary mr-2" href="{% url 'medico:editar_especialidade' especialidade.id %}">Editar</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{% url 'medico:lista_especialidades' %}">Voltar para a lista</a>
+        </div>
+    </div>
 </div>
 {% endblock %}
