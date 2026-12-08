@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container pt-4">
+    <h1>Detalhes da recepcionista</h1>
+    <p><strong>Nome:</strong> {{ recepcionista.nome }}</p>
+    <p><strong>Nascimento:</strong> {{ recepcionista.nascimento|date:'d/m/Y' }}</p>
+    <p><strong>CPF:</strong> {{ recepcionista.cpf }}</p>
+    <p><strong>Telefone:</strong> {{ recepcionista.telefone }}</p>
+    <p><strong>E-mail:</strong> {{ recepcionista.email }}</p>
+    <p><strong>Sexo:</strong> {{ recepcionista.get_sexo_display }}</p>
+    <p><strong>Usuário:</strong> {{ recepcionista.usuario.username|default:'Não vinculado' }}</p>
+    <p><a href="{% url 'recepcionista:editar_recepcionista' recepcionista.id %}">Editar</a></p>
+    <p><a href="{% url 'recepcionista:lista_recepcionistas' %}">Voltar para a lista</a></p>
+</div>
+{% endblock %}

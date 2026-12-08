@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="mb-4">
+        <h1 class="mb-2">Painel Médico</h1>
+        <p class="lead mb-0">Olá, {{ user.first_name|default:user.username }}. Acesse os dados clínicos e prontuários.</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Pessoas</h2>
+                    <a class="btn btn-outline-primary" href="{% url 'pessoa:lista_pessoas' %}">Listar pessoas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Médicos</h2>
+                    <a class="btn btn-outline-primary" href="{% url 'medico:lista_medicos' %}">Listar médicos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Especialidades</h2>
+                    <a class="btn btn-outline-primary" href="{% url 'medico:lista_especialidades' %}">Listar especialidades</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Consultas</h2>
+                    <a class="btn btn-outline-primary" href="{% url 'consulta:lista_consultas' %}">Listar consultas</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h4">Prontuários</h2>
+                    <a class="btn btn-outline-primary mr-2" href="{% url 'prontuario:lista_prontuarios' %}">Listar prontuários</a>
+                    <a class="btn btn-primary" href="{% url 'prontuario:adicionar_prontuario' %}">Criar prontuário</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted mt-3">Para ver os detalhes dos dados, abra a lista correspondente. Em prontuários, também é possível editar e excluir registros.</p>
+</section>
+{% endblock %}

@@ -3,11 +3,13 @@
 {% block content %}
 <div class="container pt-4">
     <h1>Pessoas</h1>
+    {% if perms.pessoa.add_pessoa %}
     <p>
         <a class="btn btn-primary mb-3" href="{% url 'pessoa:adicionar_pessoa' %}">
             Adicionar pessoa
         </a>
     </p>
+    {% endif %}
     <div class="table-responsive">
         <table class="table table-bordered table-striped table-hover">
             <thead>
@@ -27,9 +29,15 @@
                     <td>{{ pessoa.cpf }}</td>
                     <td>{{ pessoa.telefone }}</td>
                     <td>
+                        {% if perms.pessoa.view_pessoa %}
                         <a class="btn btn-info btn-sm mb-1" href="{% url 'pessoa:detalhar_pessoa' pessoa.id %}">Detalhar</a>
+                        {% endif %}
+                        {% if perms.pessoa.change_pessoa %}
                         <a class="btn btn-secondary btn-sm mb-1" href="{% url 'pessoa:editar_pessoa' pessoa.id %}">Editar</a>
+                        {% endif %}
+                        {% if perms.pessoa.delete_pessoa %}
                         <a class="btn btn-danger btn-sm mb-1" href="{% url 'pessoa:excluir_pessoa' pessoa.id %}">Excluir</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}

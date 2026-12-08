@@ -3,11 +3,13 @@
 {% block content %}
 <div class="container pt-4">
     <h1>Consultas</h1>
+    {% if perms.consulta.add_consulta %}
     <p>
         <a class="btn btn-primary mb-3" href="{% url 'consulta:adicionar_consulta' %}">
             Adicionar consulta
         </a>
     </p>
+    {% endif %}
     <div class="table-responsive">
         <table class="table table-bordered table-striped table-hover">
             <thead>
@@ -29,9 +31,15 @@
                     <td>{{ consulta.pessoa.nome }}</td>
                     <td>{{ consulta.medico.nome }}</td>
                     <td>
+                        {% if perms.consulta.view_consulta %}
                         <a class="btn btn-info btn-sm mb-1" href="{% url 'consulta:detalhar_consulta' consulta.id %}">Detalhar</a>
+                        {% endif %}
+                        {% if perms.consulta.change_consulta %}
                         <a class="btn btn-secondary btn-sm mb-1" href="{% url 'consulta:editar_consulta' consulta.id %}">Editar</a>
+                        {% endif %}
+                        {% if perms.consulta.delete_consulta %}
                         <a class="btn btn-danger btn-sm mb-1" href="{% url 'consulta:excluir_consulta' consulta.id %}">Excluir</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}

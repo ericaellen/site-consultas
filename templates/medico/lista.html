@@ -4,12 +4,16 @@
 <div class="container pt-4">
     <h1>Médicos</h1>
     <p>
+        {% if perms.medico.add_medico %}
         <a class="btn btn-primary mb-3" href="{% url 'medico:adicionar_medico' %}">
             Adicionar médico
         </a>
+        {% endif %}
+        {% if perms.medico.view_especialidade %}
         <a class="btn btn-outline-secondary mb-3" href="{% url 'medico:lista_especialidades' %}">
-            Gerenciar especialidades
+            Ver especialidades
         </a>
+        {% endif %}
     </p>
     <div class="table-responsive">
         <table class="table table-bordered table-striped table-hover">
@@ -34,9 +38,15 @@
                         {% endfor %}
                     </td>
                     <td>
+                        {% if perms.medico.view_medico %}
                         <a class="btn btn-info btn-sm mb-1" href="{% url 'medico:detalhar_medico' medico.id %}">Detalhar</a>
+                        {% endif %}
+                        {% if perms.medico.change_medico %}
                         <a class="btn btn-secondary btn-sm mb-1" href="{% url 'medico:editar_medico' medico.id %}">Editar</a>
+                        {% endif %}
+                        {% if perms.medico.delete_medico %}
                         <a class="btn btn-danger btn-sm mb-1" href="{% url 'medico:excluir_medico' medico.id %}">Excluir</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}

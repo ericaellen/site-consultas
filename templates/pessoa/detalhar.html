@@ -9,7 +9,9 @@
     <p><strong>CPF:</strong> {{ pessoa.cpf }}</p>
     <p><strong>Telefone:</strong> {{ pessoa.telefone }}</p>
     <p><strong>E-mail:</strong> {{ pessoa.email }}</p>
+    {% if perms.pessoa.change_pessoa %}
     <p><a href="{% url 'pessoa:editar_pessoa' pessoa.id %}">Editar</a></p>
+    {% endif %}
     <p><a href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a></p>
 </div>
 {% endblock %}

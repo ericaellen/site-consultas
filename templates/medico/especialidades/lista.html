@@ -3,11 +3,13 @@
 {% block content %}
 <div class="container pt-4">
     <h1>Especialidades</h1>
+    {% if perms.medico.add_especialidade %}
     <p>
         <a class="btn btn-primary mb-3" href="{% url 'medico:adicionar_especialidade' %}">
             Adicionar especialidade
         </a>
     </p>
+    {% endif %}
     <div class="table-responsive">
         <table class="table table-bordered table-striped table-hover">
             <thead>
@@ -21,9 +23,15 @@
                 <tr>
                     <td>{{ especialidade.nome }}</td>
                     <td>
+                        {% if perms.medico.view_especialidade %}
                         <a class="btn btn-info btn-sm mb-1" href="{% url 'medico:detalhar_especialidade' especialidade.id %}">Detalhar</a>
+                        {% endif %}
+                        {% if perms.medico.change_especialidade %}
                         <a class="btn btn-secondary btn-sm mb-1" href="{% url 'medico:editar_especialidade' especialidade.id %}">Editar</a>
+                        {% endif %}
+                        {% if perms.medico.delete_especialidade %}
                         <a class="btn btn-danger btn-sm mb-1" href="{% url 'medico:excluir_especialidade' especialidade.id %}">Excluir</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}

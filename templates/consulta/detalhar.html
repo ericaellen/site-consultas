@@ -27,7 +27,9 @@
         <li>Nenhuma especialidade cadastrada.</li>
         {% endfor %}
     </ul>
+    {% if perms.consulta.change_consulta %}
     <p><a href="{% url 'consulta:editar_consulta' consulta.id %}">Editar</a></p>
+    {% endif %}
     <p><a href="{% url 'consulta:lista_consultas' %}">Voltar para a lista</a></p>
 </div>
 {% endblock %}

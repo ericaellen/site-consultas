@@ -17,7 +17,9 @@
         <li>Nenhuma especialidade cadastrada.</li>
         {% endfor %}
     </ul>
+    {% if perms.medico.change_medico %}
     <p><a href="{% url 'medico:editar_medico' medico.id %}">Editar</a></p>
+    {% endif %}
     <p><a href="{% url 'medico:lista_medicos' %}">Voltar para a lista</a></p>
 </div>
 {% endblock %}

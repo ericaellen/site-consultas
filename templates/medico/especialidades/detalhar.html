@@ -4,7 +4,9 @@
 <div class="container pt-4">
     <h1>Detalhes da especialidade</h1>
     <p><strong>Nome:</strong> {{ especialidade.nome }}</p>
+    {% if perms.medico.change_especialidade %}
     <p><a href="{% url 'medico:editar_especialidade' especialidade.id %}">Editar</a></p>
+    {% endif %}
     <p><a href="{% url 'medico:lista_especialidades' %}">Voltar para a lista</a></p>
 </div>
 {% endblock %}

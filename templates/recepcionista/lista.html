@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container pt-4">
+    <h1>Recepcionistas</h1>
+    <p>
+        <a class="btn btn-primary mb-3" href="{% url 'recepcionista:adicionar_recepcionista' %}">
+            Adicionar recepcionista
+        </a>
+    </p>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>E-mail</th>
+                    <th>Usuário</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recepcionista in recepcionistas %}
+                <tr>
+                    <td>{{ recepcionista.nome }}</td>
+                    <td>{{ recepcionista.cpf }}</td>
+                    <td>{{ recepcionista.email }}</td>
+                    <td>{{ recepcionista.usuario.username|default:'Não vinculado' }}</td>
+                    <td>
+                        <a class="btn btn-info btn-sm mb-1" href="{% url 'recepcionista:detalhar_recepcionista' recepcionista.id %}">Detalhar</a>
+                        <a class="btn btn-secondary btn-sm mb-1" href="{% url 'recepcionista:editar_recepcionista' recepcionista.id %}">Editar</a>
+                        <a class="btn btn-danger btn-sm mb-1" href="{% url 'recepcionista:excluir_recepcionista' recepcionista.id %}">Excluir</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Nenhum recepcionista cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
