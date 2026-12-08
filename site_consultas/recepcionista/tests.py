@@ -1,3 +1,5 @@
+from django.contrib.auth.models import Group
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -48,3 +50,43 @@ class RecepcionistaViewsTests(TestCase):
             with self.subTest(view=name):
                 response = self.client.get(reverse(f'recepcionista:{name}', args=[999]))
                 self.assertEqual(response.status_code, 404)
+
+
+class CriarGruposCommandTests(TestCase):
+    def test_command_creates_groups_with_exact_permissions_and_is_idempotent(self):
+        call_command('criar_grupos')
+        call_command('criar_grupos')
+
+        permissoes_esperadas = {
+            'Recepção': {
+                ('pessoa', f'{acao}_pessoa')
+                for acao in ('view', 'add', 'change', 'delete')
+            } | {
+                ('medico', f'view_{model}')
+                for model in ('medico', 'especialidade')
+            } | {
+                ('consulta', f'{acao}_consulta')
+                for acao in ('view', 'add', 'change', 'delete')
+            },
+            'Médicos': {
+                ('pessoa', 'view_pessoa'),
+                ('medico', 'view_medico'),
+                ('medico', 'view_especialidade'),
+                ('consulta', 'view_consulta'),
+            } | {
+                ('prontuario', f'{acao}_prontuario')
+                for acao in ('view', 'add', 'change', 'delete')
+            },
+        }
+
+        self.assertEqual(Group.objects.count(), 2)
+        for nome, esperadas in permissoes_esperadas.items():
+            with self.subTest(grupo=nome):
+                grupo = Group.objects.get(name=nome)
+                atuais = set(
+                    grupo.permissions.values_list(
+                        'content_type__app_label',
+                        'codename',
+                    )
+                )
+                self.assertSetEqual(atuais, esperadas)
