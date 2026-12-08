@@ -15,6 +15,8 @@ class Command(BaseCommand):
         grupos = {
             'Recepção': {
                 Pessoa: ('view', 'add', 'change', 'delete'),
+                Medico: ('view',),
+                Especialidade: ('view',),
                 Consulta: ('view', 'add', 'change', 'delete'),
             },
             'Médicos': {

@@ -3,11 +3,13 @@
 {% block content %}
 <div class="container pt-4">
     <h1>Excluir especialidade</h1>
+    {% if perms.medico.delete_especialidade %}
     <p>Tem certeza de que deseja excluir a especialidade "{{ especialidade.nome }}"?</p>
     <form method="post">
         {% csrf_token %}
         <button type="submit">Confirmar exclusão</button>
     </form>
+    {% endif %}
     <p><a href="{% url 'medico:lista_especialidades' %}">Cancelar</a></p>
 </div>
 {% endblock %}

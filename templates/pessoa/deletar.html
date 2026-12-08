@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container pt-4">
     <h1>Excluir pessoa</h1>
-    {% if not erro %}
+    {% if not erro and perms.pessoa.delete_pessoa %}
     <p>Tem certeza de que deseja excluir "{{ pessoa.nome }}"?</p>
     <form method="post">
         {% csrf_token %}

@@ -77,6 +77,9 @@ class CriarGruposCommandTests(TestCase):
                 ('pessoa', f'{acao}_pessoa')
                 for acao in ('view', 'add', 'change', 'delete')
             } | {
+                ('medico', 'view_medico'),
+                ('medico', 'view_especialidade'),
+            } | {
                 ('consulta', f'{acao}_consulta')
                 for acao in ('view', 'add', 'change', 'delete')
             },
@@ -276,6 +279,8 @@ class RolePermissionsTests(TestCase):
         allowed_views = (
             'pessoa:lista_pessoas',
             'pessoa:adicionar_pessoa',
+            'medico:lista_medicos',
+            'medico:lista_especialidades',
             'consulta:lista_consultas',
             'consulta:adicionar_consulta',
         )
@@ -296,8 +301,6 @@ class RolePermissionsTests(TestCase):
                 self.assertEqual(response.status_code, 404)
 
         denied_views = (
-            'medico:lista_medicos',
-            'medico:lista_especialidades',
             'medico:adicionar_medico',
             'medico:adicionar_especialidade',
             'prontuario:lista_prontuarios',
@@ -370,33 +373,39 @@ class RolePermissionsTests(TestCase):
                 'pessoa:lista_pessoas',
                 'pessoa:adicionar_pessoa',
                 'pessoa:editar_pessoa',
+                'pessoa:excluir_pessoa',
                 pessoa.pk,
             ),
             (
                 'medico:lista_medicos',
                 'medico:adicionar_medico',
                 'medico:editar_medico',
+                'medico:excluir_medico',
                 medico.pk,
             ),
             (
                 'medico:lista_especialidades',
                 'medico:adicionar_especialidade',
                 'medico:editar_especialidade',
+                'medico:excluir_especialidade',
                 especialidade.pk,
             ),
-            (
-                'consulta:lista_consultas',
-                'consulta:adicionar_consulta',
-                'consulta:editar_consulta',
-                consulta.pk,
-            ),
         )
-        for list_name, add_name, edit_name, object_id in pages:
+        for list_name, add_name, edit_name, delete_name, object_id in pages:
             with self.subTest(page=list_name):
                 response = self.client.get(reverse(list_name))
                 self.assertEqual(response.status_code, 200)
                 self.assertNotContains(response, reverse(add_name))
                 self.assertNotContains(response, reverse(edit_name, args=[object_id]))
+                self.assertNotContains(response, reverse(delete_name, args=[object_id]))
+
+        response = self.client.get(reverse('consulta:lista_consultas'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, reverse('consulta:adicionar_consulta'))
+        self.assertNotContains(
+            response,
+            reverse('consulta:editar_consulta', args=[consulta.pk]),
+        )
 
         detail_pages = (
             ('pessoa:detalhar_pessoa', pessoa.pk, 'pessoa:editar_pessoa'),
@@ -410,6 +419,49 @@ class RolePermissionsTests(TestCase):
         )
         for detail_name, object_id, edit_name in detail_pages:
             with self.subTest(page=detail_name):
+                response = self.client.get(reverse(detail_name, args=[object_id]))
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, reverse(edit_name, args=[object_id]))
+
+    def test_reception_only_sees_view_actions_for_medico_and_especialidade(self):
+        especialidade = Especialidade.objects.create(nome='Especialidade para recepção')
+        medico = Medico.objects.create(
+            nome='Médico para recepção',
+            nascimento='1980-01-01',
+            cpf='12345678908',
+            email='medico-recepcao@example.com',
+            crm='CRM-RECEPCAO-TEST',
+        )
+        medico.especialidades.add(especialidade)
+        self.client.force_login(self.recepcao)
+
+        pages = (
+            (
+                'medico:lista_medicos',
+                'medico:detalhar_medico',
+                medico.pk,
+                'medico:adicionar_medico',
+                'medico:editar_medico',
+                'medico:excluir_medico',
+            ),
+            (
+                'medico:lista_especialidades',
+                'medico:detalhar_especialidade',
+                especialidade.pk,
+                'medico:adicionar_especialidade',
+                'medico:editar_especialidade',
+                'medico:excluir_especialidade',
+            ),
+        )
+        for list_name, detail_name, object_id, add_name, edit_name, delete_name in pages:
+            with self.subTest(page=list_name):
+                response = self.client.get(reverse(list_name))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, reverse(detail_name, args=[object_id]))
+                self.assertNotContains(response, reverse(add_name))
+                self.assertNotContains(response, reverse(edit_name, args=[object_id]))
+                self.assertNotContains(response, reverse(delete_name, args=[object_id]))
+
                 response = self.client.get(reverse(detail_name, args=[object_id]))
                 self.assertEqual(response.status_code, 200)
                 self.assertNotContains(response, reverse(edit_name, args=[object_id]))

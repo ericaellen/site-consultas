@@ -6,7 +6,9 @@
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
+        {% if perms.pessoa.add_pessoa or perms.pessoa.change_pessoa %}
         <button type="submit">Salvar</button>
+        {% endif %}
     </form>
     <p><a href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a></p>
 </div>

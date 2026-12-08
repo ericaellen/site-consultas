@@ -8,6 +8,7 @@ from .models import Especialidade, Medico
 
 
 @login_required
+@permission_required('medico.view_medico', raise_exception=True)
 def painel(request):
     if not request.user.groups.filter(name='Médicos').exists():
         raise PermissionDenied
