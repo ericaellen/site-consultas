@@ -1,16 +1,19 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Recepcionistas</h1>
-    <p>
-        <a class="btn btn-primary mb-3" href="{% url 'recepcionista:adicionar_recepcionista' %}">
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+        <h1 class="h2 mb-3 mb-md-0">Recepcionistas</h1>
+        {% if perms.recepcionista.add_recepcionista %}
+        <a class="btn btn-primary btn-add mb-3 mb-md-0" href="{% url 'recepcionista:adicionar_recepcionista' %}">
             Adicionar recepcionista
         </a>
-    </p>
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped table-hover">
-            <thead>
+        {% endif %}
+    </div>
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+        <table class="table table-striped table-hover mb-0">
+            <thead class="thead-light">
                 <tr>
                     <th>Nome</th>
                     <th>CPF</th>
@@ -27,18 +30,25 @@
                     <td>{{ recepcionista.email }}</td>
                     <td>{{ recepcionista.usuario.username|default:'Não vinculado' }}</td>
                     <td>
+                        {% if perms.recepcionista.view_recepcionista %}
                         <a class="btn btn-info btn-sm mb-1" href="{% url 'recepcionista:detalhar_recepcionista' recepcionista.id %}">Detalhar</a>
+                        {% endif %}
+                        {% if perms.recepcionista.change_recepcionista %}
                         <a class="btn btn-secondary btn-sm mb-1" href="{% url 'recepcionista:editar_recepcionista' recepcionista.id %}">Editar</a>
+                        {% endif %}
+                        {% if perms.recepcionista.delete_recepcionista %}
                         <a class="btn btn-danger btn-sm mb-1" href="{% url 'recepcionista:excluir_recepcionista' recepcionista.id %}">Excluir</a>
+                        {% endif %}
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5">Nenhum recepcionista cadastrado.</td>
+                    <td class="text-center text-muted py-4" colspan="5">Nenhum recepcionista cadastrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -69,6 +69,22 @@ class ProntuarioViewsTests(TestCase):
                 self.assertContains(response, 'form-control')
                 self.assertContains(response, 'btn btn-primary')
 
+    def test_prontuario_list_detail_and_delete_use_standard_cards(self):
+        response = self.client.get(reverse('prontuario:lista_prontuarios'))
+        self.assertContains(response, 'card shadow-sm')
+        self.assertContains(response, 'btn btn-primary btn-add')
+
+        response = self.client.get(
+            reverse('prontuario:detalhar_prontuario', args=[self.prontuario.id])
+        )
+        self.assertContains(response, 'card shadow-sm')
+
+        response = self.client.get(
+            reverse('prontuario:excluir_prontuario', args=[self.prontuario.id])
+        )
+        self.assertContains(response, 'card border-danger shadow-sm')
+        self.assertContains(response, 'Confirmar exclusão')
+
     def test_missing_prontuario_returns_404(self):
         for name in ('detalhar_prontuario', 'editar_prontuario', 'excluir_prontuario'):
             with self.subTest(view=name):

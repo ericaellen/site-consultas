@@ -1,20 +1,24 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Excluir prontuário</h1>
-    <div class="card mb-4">
-        <div class="card-body">
-            <p class="card-text">
-                Tem certeza de que deseja excluir o prontuário de
-                <strong>{{ prontuario.consulta.pessoa.nome }}</strong>, referente à consulta de
-                <strong>{{ prontuario.consulta.dataHora|date:'d/m/Y H:i' }}</strong>?
-            </p>
-            <form method="post">
-                {% csrf_token %}
-                <button class="btn btn-danger" type="submit">Confirmar exclusão</button>
-                <a class="btn btn-outline-secondary" href="{% url 'prontuario:lista_prontuarios' %}">Cancelar</a>
-            </form>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h4 mb-0">Excluir prontuário</h1>
+                </div>
+                <div class="card-body">
+                    {% if perms.prontuario.delete_prontuario %}
+                    <p>Tem certeza de que deseja excluir o prontuário de <strong>{{ prontuario.consulta.pessoa.nome }}</strong>, referente à consulta de <strong>{{ prontuario.consulta.dataHora|date:'d/m/Y H:i' }}</strong>?</p>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-danger mr-2" type="submit">Confirmar exclusão</button>
+                    </form>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary" href="{% url 'prontuario:lista_prontuarios' %}">Voltar para a lista</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

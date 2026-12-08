@@ -43,6 +43,7 @@ class PessoaViewsTests(TestCase):
         response = self.client.get(reverse('pessoa:lista_pessoas'))
         self.assertContains(response, 'table-responsive')
         self.assertContains(response, 'table table-striped table-hover mb-0')
+        self.assertContains(response, 'btn btn-primary btn-add')
         self.assertContains(response, 'btn btn-primary')
 
         response = self.client.get(reverse('pessoa:adicionar_pessoa'))

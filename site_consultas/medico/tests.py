@@ -49,6 +49,7 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
                 response = self.client.get(reverse(route))
                 self.assertContains(response, 'table-responsive')
                 self.assertContains(response, 'table table-striped table-hover mb-0')
+                self.assertContains(response, 'btn btn-primary btn-add')
                 self.assertContains(response, 'btn btn-info btn-sm')
 
         for route in (

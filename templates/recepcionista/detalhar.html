@@ -1,16 +1,37 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Detalhes da recepcionista</h1>
-    <p><strong>Nome:</strong> {{ recepcionista.nome }}</p>
-    <p><strong>Nascimento:</strong> {{ recepcionista.nascimento|date:'d/m/Y' }}</p>
-    <p><strong>CPF:</strong> {{ recepcionista.cpf }}</p>
-    <p><strong>Telefone:</strong> {{ recepcionista.telefone }}</p>
-    <p><strong>E-mail:</strong> {{ recepcionista.email }}</p>
-    <p><strong>Sexo:</strong> {{ recepcionista.get_sexo_display }}</p>
-    <p><strong>Usuário:</strong> {{ recepcionista.usuario.username|default:'Não vinculado' }}</p>
-    <p><a href="{% url 'recepcionista:editar_recepcionista' recepcionista.id %}">Editar</a></p>
-    <p><a href="{% url 'recepcionista:lista_recepcionistas' %}">Voltar para a lista</a></p>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h1 class="h4 mb-0">Detalhes da recepcionista</h1>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">ID</dt>
+                <dd class="col-sm-8">{{ recepcionista.id }}</dd>
+                <dt class="col-sm-4">Nome</dt>
+                <dd class="col-sm-8">{{ recepcionista.nome }}</dd>
+                <dt class="col-sm-4">Nascimento</dt>
+                <dd class="col-sm-8">{{ recepcionista.nascimento|date:'d/m/Y' }}</dd>
+                <dt class="col-sm-4">Sexo</dt>
+                <dd class="col-sm-8">{{ recepcionista.get_sexo_display }}</dd>
+                <dt class="col-sm-4">CPF</dt>
+                <dd class="col-sm-8">{{ recepcionista.cpf }}</dd>
+                <dt class="col-sm-4">Telefone</dt>
+                <dd class="col-sm-8">{{ recepcionista.telefone }}</dd>
+                <dt class="col-sm-4">E-mail</dt>
+                <dd class="col-sm-8">{{ recepcionista.email }}</dd>
+                <dt class="col-sm-4">Usuário</dt>
+                <dd class="col-sm-8">{{ recepcionista.usuario.username|default:'Não vinculado' }}</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-white">
+            {% if perms.recepcionista.change_recepcionista %}
+            <a class="btn btn-primary mr-2" href="{% url 'recepcionista:editar_recepcionista' recepcionista.id %}">Editar</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{% url 'recepcionista:lista_recepcionistas' %}">Voltar para a lista</a>
+        </div>
+    </div>
 </div>
 {% endblock %}

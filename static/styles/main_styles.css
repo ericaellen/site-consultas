@@ -277,7 +277,7 @@ section
 }
 .button_1
 {
-	background: #fd556d;
+	background: #57ccc3;
 	border: solid 2px transparent;
 }
 .button_1 a
@@ -287,11 +287,11 @@ section
 .button_1:hover
 {
 	background: transparent;
-	border: solid 2px #fd556d;
+	border: solid 2px #57ccc3;
 }
 .button_1:hover a
 {
-	color: #fd556d;
+	color: #57ccc3;
 }
 .auth_button
 {
@@ -1383,4 +1383,28 @@ section
 .footer_nav ul li a:hover
 {
 	color: #57ccc3;
+}
+.btn.btn-add
+{
+	background-color: #57ccc3;
+	border-color: #57ccc3;
+	color: #173d3a;
+}
+.btn.btn-add:hover,
+.btn.btn-add:focus
+{
+	background-color: #43b9b0;
+	border-color: #43b9b0;
+	color: #123330;
+}
+.btn.btn-add:focus
+{
+	box-shadow: 0 0 0 .2rem rgba(87, 204, 195, .5);
+}
+.btn.btn-add:not(:disabled):not(.disabled):active,
+.btn.btn-add:not(:disabled):not(.disabled).active
+{
+	background-color: #43b9b0;
+	border-color: #43b9b0;
+	color: #123330;
 }

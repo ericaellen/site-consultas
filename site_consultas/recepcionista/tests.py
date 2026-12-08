@@ -41,6 +41,10 @@ class RecepcionistaViewsTests(TestCase):
         self.assertContains(response, 'Recepcionista cadastrado com sucesso.')
         recepcionista = Recepcionista.objects.get(cpf=data['cpf'])
 
+        response = self.client.get(reverse('recepcionista:lista_recepcionistas'))
+        self.assertContains(response, 'card shadow-sm')
+        self.assertContains(response, 'btn btn-primary btn-add')
+
         response = self.client.post(
             reverse('recepcionista:editar_recepcionista', args=[recepcionista.id]),
             {**data, 'nome': 'Recepcionista Atualizada'},
@@ -52,7 +56,12 @@ class RecepcionistaViewsTests(TestCase):
             reverse('recepcionista:detalhar_recepcionista', args=[recepcionista.id])
         )
         self.assertContains(response, 'Recepcionista Atualizada')
+        self.assertContains(response, 'card shadow-sm')
 
+        response = self.client.get(
+            reverse('recepcionista:excluir_recepcionista', args=[recepcionista.id])
+        )
+        self.assertContains(response, 'card border-danger shadow-sm')
         response = self.client.post(
             reverse('recepcionista:excluir_recepcionista', args=[recepcionista.id]),
             follow=True,
