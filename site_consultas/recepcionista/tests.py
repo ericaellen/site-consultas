@@ -81,6 +81,7 @@ class RecepcionistaViewsTests(TestCase):
         self.assertContains(response, 'card shadow-sm')
         self.assertContains(response, 'form-control')
         self.assertContains(response, 'btn btn-primary')
+        self.assertContains(response, 'type="date"')
 
 
 class CriarGruposCommandTests(TestCase):

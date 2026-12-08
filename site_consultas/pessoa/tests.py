@@ -49,6 +49,8 @@ class PessoaViewsTests(TestCase):
         response = self.client.get(reverse('pessoa:adicionar_pessoa'))
         self.assertContains(response, 'form-control')
         self.assertContains(response, 'card shadow-sm')
+        self.assertContains(response, 'type="date"')
+        self.assertContains(response, 'name="nascimento"')
 
         response = self.client.get(
             reverse('pessoa:detalhar_pessoa', args=[self.pessoa.id])

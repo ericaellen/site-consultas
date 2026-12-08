@@ -77,6 +77,11 @@ class ConsultaViewsTests(TestCase):
                 self.assertContains(response, 'card shadow-sm')
                 self.assertContains(response, 'form-control')
                 self.assertContains(response, 'btn btn-primary')
+                self.assertContains(response, 'type="datetime-local"')
+                self.assertContains(response, 'name="dataHora"')
+
+        edit_response = self.client.get(paths[1])
+        self.assertContains(edit_response, 'value="2025-01-01T10:00"')
 
     def test_consulta_list_detail_and_delete_use_standard_cards(self):
         response = self.client.get(reverse('consulta:lista_consultas'))

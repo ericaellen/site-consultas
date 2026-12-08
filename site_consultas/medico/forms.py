@@ -4,6 +4,13 @@ from .models import Medico, Especialidade
 
 
 class MedicoForm(ModelForm):
+    nascimento = forms.DateField(
+        input_formats=['%Y-%m-%d'],
+        widget=forms.DateInput(
+            format='%Y-%m-%d',
+            attrs={'type': 'date'},
+        ),
+    )
     especialidades = forms.ModelMultipleChoiceField(
         queryset=Especialidade.objects.all(),
         widget=forms.SelectMultiple,

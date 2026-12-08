@@ -63,6 +63,7 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
                 if route == 'medico:adicionar_medico':
                     self.assertContains(response, 'name="sexo"')
                     self.assertContains(response, '<option value="F">Feminino</option>')
+                    self.assertContains(response, 'type="date"')
 
         for route, object_id in (
             ('medico:detalhar_medico', medico.id),
