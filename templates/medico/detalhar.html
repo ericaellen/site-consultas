@@ -12,6 +12,8 @@
                 <dd class="col-sm-8">{{ medico.nome }}</dd>
                 <dt class="col-sm-4">Nascimento</dt>
                 <dd class="col-sm-8">{{ medico.nascimento|date:'d/m/Y' }}</dd>
+                <dt class="col-sm-4">Sexo</dt>
+                <dd class="col-sm-8">{{ medico.get_sexo_display }}</dd>
                 <dt class="col-sm-4">CPF</dt>
                 <dd class="col-sm-8">{{ medico.cpf }}</dd>
                 <dt class="col-sm-4">Telefone</dt>

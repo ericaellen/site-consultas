@@ -37,6 +37,7 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
         medico = Medico.objects.create(
             nome='Médico de teste',
             nascimento=date(1980, 1, 1),
+            sexo='F',
             cpf='12345678901',
             email='medico-bootstrap@example.com',
             crm='CRM-BOOTSTRAP',
@@ -58,6 +59,9 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
                 response = self.client.get(reverse(route))
                 self.assertContains(response, 'form-control')
                 self.assertContains(response, 'card shadow-sm')
+                if route == 'medico:adicionar_medico':
+                    self.assertContains(response, 'name="sexo"')
+                    self.assertContains(response, '<option value="F">Feminino</option>')
 
         for route, object_id in (
             ('medico:detalhar_medico', medico.id),
@@ -66,6 +70,8 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
             with self.subTest(detail=route):
                 response = self.client.get(reverse(route, args=[object_id]))
                 self.assertContains(response, 'card shadow-sm')
+                if route == 'medico:detalhar_medico':
+                    self.assertContains(response, 'Feminino')
 
 
 class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
@@ -102,6 +108,7 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         data = {
             'nome': 'Médico novo',
             'nascimento': '1980-01-01',
+            'sexo': 'M',
             'cpf': '12345678901',
             'telefone': '11999999999',
             'email': 'medico@example.com',
@@ -114,14 +121,18 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         )
         self.assertContains(response, 'Médico cadastrado com sucesso.')
         medico = Medico.objects.get(crm=data['crm'])
+        self.assertEqual(medico.sexo, 'M')
 
         data['nome'] = 'Médico atualizado'
+        data['sexo'] = 'F'
         response = self.client.post(
             reverse('medico:editar_medico', args=[medico.id]),
             data,
             follow=True,
         )
         self.assertContains(response, 'Médico atualizado com sucesso.')
+        medico.refresh_from_db()
+        self.assertEqual(medico.sexo, 'F')
 
         response = self.client.post(
             reverse('medico:excluir_medico', args=[medico.id]),

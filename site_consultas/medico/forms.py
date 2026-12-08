@@ -12,7 +12,7 @@ class MedicoForm(ModelForm):
 
     class Meta:
         model = Medico
-        fields = ['nome', 'nascimento', 'cpf', 'telefone', 'email', 'crm', 'usuario']
+        fields = ['nome', 'nascimento', 'sexo', 'cpf', 'telefone', 'email', 'crm', 'usuario']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

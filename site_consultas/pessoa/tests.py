@@ -23,6 +23,7 @@ class PessoaViewsTests(TestCase):
             nascimento=date(1990, 1, 1),
             cpf='12345678901',
             email='pessoa@example.com',
+            sexo='F',
         )
 
     def test_pessoa_pages_render_with_namespaced_urls(self):
@@ -52,6 +53,7 @@ class PessoaViewsTests(TestCase):
             reverse('pessoa:detalhar_pessoa', args=[self.pessoa.id])
         )
         self.assertContains(response, 'card shadow-sm')
+        self.assertContains(response, 'Feminino')
 
     def test_logout_works_from_pessoa_detail_page(self):
         response = self.client.get(

@@ -38,6 +38,14 @@ class ConsultaViewsTests(TestCase):
             medico=self.medico,
         )
 
+    def test_home_links_to_real_consulta_form_without_placeholder_copy(self):
+        response = self.client.get(reverse('index'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse('consulta:adicionar_consulta'))
+        self.assertNotContains(response, 'Lorem ipsum')
+        self.assertNotContains(response, '/consulta/add/')
+
     def test_consulta_string_representation(self):
         self.assertEqual(
             str(self.consulta),
@@ -56,6 +64,19 @@ class ConsultaViewsTests(TestCase):
         for path in paths:
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_consulta_add_and_edit_forms_use_bootstrap_card_and_controls(self):
+        paths = (
+            reverse('consulta:adicionar_consulta'),
+            reverse('consulta:editar_consulta', args=[self.consulta.id]),
+        )
+
+        for path in paths:
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, 'card shadow-sm')
+                self.assertContains(response, 'form-control')
+                self.assertContains(response, 'btn btn-primary')
 
     def test_missing_consulta_returns_404(self):
         for name in ('detalhar_consulta', 'editar_consulta', 'excluir_consulta'):
