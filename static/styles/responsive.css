@@ -167,12 +167,41 @@
 	}
 	.footer_col:not(:last-child)
 	{
-		margin-bottom: 80px;
+		margin-bottom: 36px;
 	}
 	.footer_location,
 	.footer_contact
 	{
 		padding-top: 0;
+	}
+	.footer_content
+	{
+		padding-top: 64px;
+		padding-bottom: 40px;
+	}
+	.footer_about
+	{
+		padding-top: 0;
+	}
+	.footer_about_text
+	{
+		margin-top: 24px;
+	}
+	.contact_list,
+	.locations_list,
+	.opening_hours_list
+	{
+		margin-top: 20px;
+	}
+	.opening_hours
+	{
+		left: auto;
+		width: 100%;
+		padding: 24px;
+	}
+	.opening_hours_list li
+	{
+		white-space: normal;
 	}
 }
 
@@ -236,12 +265,29 @@
 	.footer_bar_content
 	{
 		height: auto;
-		padding-top: 30px;
-		padding-bottom: 30px;
+		padding-top: 24px;
+		padding-bottom: 24px;
 	}
 	.footer_nav
 	{
 		margin-top: 15px;
+		width: 100%;
+	}
+	.footer_nav ul
+	{
+		flex-wrap: wrap;
+	}
+	.footer_nav ul li
+	{
+		margin-bottom: 8px;
+	}
+	.footer_nav ul li:not(:last-child)
+	{
+		margin-right: 18px;
+	}
+	.copyright
+	{
+		line-height: 1.5;
 	}
 }
 
@@ -285,6 +331,25 @@
 	{
 		padding-left: 15px;
 		padding-right: 30px;
+	}
+	.header_extra .auth_button a
+	{
+		padding-left: 16px;
+		padding-right: 16px;
+		line-height: 36px;
+		font-size: 12px;
+	}
+	.header_extra .auth_button form,
+	.header_extra .auth_button button
+	{
+		height: 36px;
+	}
+	.header_extra .auth_button button
+	{
+		padding-left: 16px;
+		padding-right: 16px;
+		font-size: 12px;
+		line-height: 36px;
 	}
 	.button
 	{
@@ -377,6 +442,22 @@
 		left: auto;
 		width: 100%;
 	}
+	.footer_content
+	{
+		padding-top: 48px;
+		padding-bottom: 32px;
+	}
+	.footer_col:not(:last-child)
+	{
+		margin-bottom: 28px;
+	}
+	.footer_about_text,
+	.contact_list,
+	.locations_list,
+	.opening_hours_list
+	{
+		margin-top: 16px;
+	}
 }
 
 /************
@@ -413,4 +494,60 @@
 @media only screen and (max-width: 400px)
 {
 	
+}
+
+@media only screen and (max-width: 991px)
+{
+	.main_nav.public_nav
+	{
+		display: block;
+		top: 100%;
+		left: 0;
+		width: 100%;
+		padding: 10px 0;
+		transform: none;
+		background: #FFFFFF;
+		box-shadow: 0px 5px 15px rgba(87,204,195,0.15);
+	}
+	.main_nav.public_nav ul
+	{
+		justify-content: center;
+		padding: 0 10px;
+	}
+	.main_nav.public_nav ul li:not(:last-child)
+	{
+		margin-right: 20px;
+	}
+	.main_nav.public_nav ul li a
+	{
+		font-size: 14px;
+	}
+	.hamburger.public_hamburger
+	{
+		display: none;
+	}
+	.home
+	{
+		margin-top: 165px;
+	}
+}
+
+@media only screen and (max-width: 575px)
+{
+	.main_nav.public_nav
+	{
+		padding: 8px 0;
+	}
+	.main_nav.public_nav ul li:not(:last-child)
+	{
+		margin-right: 16px;
+	}
+	.main_nav.public_nav ul li a
+	{
+		font-size: 13px;
+	}
+	.home
+	{
+		margin-top: 108px;
+	}
 }

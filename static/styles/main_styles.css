@@ -293,6 +293,41 @@ section
 {
 	color: #fd556d;
 }
+.auth_button
+{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 104px;
+	margin-right: 12px;
+	padding: 0;
+}
+.auth_button a
+{
+	padding-left: 24px;
+	padding-right: 24px;
+}
+.auth_button button
+{
+	display: block;
+	width: 100%;
+	height: 42px;
+	padding: 0 24px;
+	border: 0;
+	border-radius: inherit;
+	background: transparent;
+	color: #FFFFFF;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 42px;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+.auth_button:hover button
+{
+	color: #fd556d;
+}
 .button_2
 {
 	background: transparent;
@@ -374,6 +409,18 @@ section
 .main_nav
 {
 	margin-left: 226px;
+}
+.main_nav.public_nav
+{
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	margin-left: 0;
+	transform: translate(-50%, -50%);
+}
+.main_nav.public_nav ul
+{
+	justify-content: center;
 }
 .main_nav ul li a
 {
@@ -577,6 +624,20 @@ section
 {
 	margin-top: 75px;
 }
+.menu_nav.public_menu
+{
+	position: absolute;
+	top: 50%;
+	left: 30px;
+	right: 30px;
+	margin-top: 0;
+	text-align: center;
+	transform: translateY(-50%);
+}
+.menu_nav.public_menu ul
+{
+	padding-left: 0;
+}
 .menu_nav ul li:not(:last-child)
 {
 	margin-bottom: 1px;
@@ -621,6 +682,20 @@ section
 	color: rgba(255,255,255,0.75);
 }
 .menu_link a:hover
+{
+	color: #FFFFFF;
+}
+.menu_logout_form button
+{
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: rgba(255,255,255,0.75);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+}
+.menu_logout_form button:hover
 {
 	color: #FFFFFF;
 }
