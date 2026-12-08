@@ -1,15 +1,25 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Excluir pessoa</h1>
-    {% if not erro and perms.pessoa.delete_pessoa %}
-    <p>Tem certeza de que deseja excluir "{{ pessoa.nome }}"?</p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Confirmar exclusão</button>
-    </form>
-    {% endif %}
-    <p><a href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a></p>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h1 class="h4 mb-0">Excluir pessoa</h1>
+                </div>
+                <div class="card-body">
+                    {% if not erro and perms.pessoa.delete_pessoa %}
+                    <p>Tem certeza de que deseja excluir "{{ pessoa.nome }}"?</p>
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button class="btn btn-danger mr-2" type="submit">Confirmar exclusão</button>
+                    </form>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary" href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

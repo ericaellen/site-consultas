@@ -38,6 +38,21 @@ class PessoaViewsTests(TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_pessoa_templates_use_bootstrap_tables_forms_and_cards(self):
+        response = self.client.get(reverse('pessoa:lista_pessoas'))
+        self.assertContains(response, 'table-responsive')
+        self.assertContains(response, 'table table-striped table-hover mb-0')
+        self.assertContains(response, 'btn btn-primary')
+
+        response = self.client.get(reverse('pessoa:adicionar_pessoa'))
+        self.assertContains(response, 'form-control')
+        self.assertContains(response, 'card shadow-sm')
+
+        response = self.client.get(
+            reverse('pessoa:detalhar_pessoa', args=[self.pessoa.id])
+        )
+        self.assertContains(response, 'card shadow-sm')
+
     def test_missing_pessoa_returns_404(self):
         for name in ('detalhar_pessoa', 'editar_pessoa', 'excluir_pessoa'):
             with self.subTest(view=name):

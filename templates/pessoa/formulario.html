@@ -1,15 +1,39 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>{{ titulo }}</h1>
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        {% if perms.pessoa.add_pessoa or perms.pessoa.change_pessoa %}
-        <button type="submit">Salvar</button>
-        {% endif %}
-    </form>
-    <p><a href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a></p>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h1 class="h4 mb-0">{{ titulo }}</h1>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in form %}
+                        <div class="form-group">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                        {% if perms.pessoa.add_pessoa or perms.pessoa.change_pessoa %}
+                        <button class="btn btn-primary mr-2" type="submit">Salvar</button>
+                        {% endif %}
+                        <a class="btn btn-outline-secondary" href="{% url 'pessoa:lista_pessoas' %}">Cancelar</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

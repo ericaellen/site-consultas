@@ -1,17 +1,33 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container pt-4">
-    <h1>Detalhes da pessoa</h1>
-    <p><strong>ID:</strong> {{ pessoa.id }}</p>
-    <p><strong>Nome:</strong> {{ pessoa.nome }}</p>
-    <p><strong>Nascimento:</strong> {{ pessoa.nascimento|date:'d/m/Y' }}</p>
-    <p><strong>CPF:</strong> {{ pessoa.cpf }}</p>
-    <p><strong>Telefone:</strong> {{ pessoa.telefone }}</p>
-    <p><strong>E-mail:</strong> {{ pessoa.email }}</p>
-    {% if perms.pessoa.change_pessoa %}
-    <p><a href="{% url 'pessoa:editar_pessoa' pessoa.id %}">Editar</a></p>
-    {% endif %}
-    <p><a href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a></p>
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h1 class="h4 mb-0">Detalhes da pessoa</h1>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">ID</dt>
+                <dd class="col-sm-8">{{ pessoa.id }}</dd>
+                <dt class="col-sm-4">Nome</dt>
+                <dd class="col-sm-8">{{ pessoa.nome }}</dd>
+                <dt class="col-sm-4">Nascimento</dt>
+                <dd class="col-sm-8">{{ pessoa.nascimento|date:'d/m/Y' }}</dd>
+                <dt class="col-sm-4">CPF</dt>
+                <dd class="col-sm-8">{{ pessoa.cpf }}</dd>
+                <dt class="col-sm-4">Telefone</dt>
+                <dd class="col-sm-8">{{ pessoa.telefone }}</dd>
+                <dt class="col-sm-4">E-mail</dt>
+                <dd class="col-sm-8">{{ pessoa.email }}</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-white">
+            {% if perms.pessoa.change_pessoa %}
+            <a class="btn btn-primary mr-2" href="{% url 'pessoa:editar_pessoa' pessoa.id %}">Editar</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{% url 'pessoa:lista_pessoas' %}">Voltar para a lista</a>
+        </div>
+    </div>
 </div>
 {% endblock %}
