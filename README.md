@@ -95,36 +95,56 @@ Na raiz do repositório, use:
 python site_consultas/manage.py loaddata site_consultas/pessoa/fixtures/dados_teste.json
 ```
 
-## Usuários de teste
+## Regras de negócio e usuários
 
-A fixture não cria usuários nem senhas. Após carregar os dados e configurar os grupos, execute:
+### Cadastro de perfis
 
-```bash
-cd site_consultas
-python manage.py criar_usuarios
-```
+- Uma Pessoa cadastrada pode ser vinculada a Médico ou Recepcionista.
+- O cadastro de Médico solicita Pessoa existente e CRM; os dados pessoais não são repetidos.
+- O cadastro de Recepcionista solicita apenas uma Pessoa existente.
+- Ao vincular o perfil, o sistema cria a conta de usuário usando o CPF da Pessoa, com senha inicial `senha1234`.
+- Médicos recebem o grupo `Médicos`; recepcionistas recebem o grupo `Recepção`.
 
-Esse comando cria contas para médicos e recepcionistas cadastrados que ainda não tenham usuário vinculado. O login usa o CPF da Pessoa cadastrada. Todos recebem a senha:
+### Login
 
-```text
-senha1234
-```
+- Médicos e recepcionistas entram pela interface usando o CPF cadastrado, com ou sem pontuação.
+- Login por nome de usuário não é aceito na interface.
+- Todos os usuários criados pelo sistema começam com a senha `senha1234`.
+- Usuários podem alterar suas próprias senhas no Django Admin, quando permitidos pelo sistema.
+- O administrador pode continuar alterando senhas no Django Admin.
 
-Os médicos da fixture são vinculados às pessoas `Marina Duarte` e `Paulo Nunes`. Quando o comando cria as contas, o login usa o CPF cadastrado para cada Pessoa:
+### Administrador
 
-| Perfil | CPF de acesso | Senha |
+O administrador possui acesso aos dois tipos de login:
+
+| Acesso | Usuário ou CPF | Senha |
 |---|---|---|
-| Médico | CPF cadastrado em `Marina Duarte` | `senha1234` |
-| Médico | CPF cadastrado em `Paulo Nunes` | `senha1234` |
+| Django Admin | `admin` | `senha1234` |
+| Interface do sistema | `000.000.000-00` ou `00000000000` | `senha1234` |
 
-A disponibilidade dessas contas depende da execução do comando `criar_usuarios` e da carga da fixture. Não há recepcionista ou usuário administrador na fixture.
-
-Para criar uma conta administrativa local:
+Crie o administrador pelo terminal com usuário exatamente `admin`:
 
 ```bash
 cd site_consultas
 python manage.py createsuperuser
 ```
+
+Informe:
+
+- Usuário: `admin`
+- E-mail: opcional
+- Senha: `senha1234`
+
+O usuário `admin` deve ser mantido como superusuário com esse nome. Essa regra permite que o mesmo administrador acesse `/admin/` pelo usuário `admin` e a interface pelo CPF `00000000000`.
+
+Depois da configuração, execute:
+
+```bash
+python manage.py criar_grupos
+python manage.py criar_usuarios
+```
+
+A fixture não cria usuários nem senhas. Os usuários gerados pelo comando `criar_usuarios` têm o CPF como login.
 
 ## Executar o projeto
 
@@ -145,17 +165,18 @@ Para encerrar o servidor, pressione `Ctrl+C`.
 
 ### Recepção
 
-- Cadastrar, consultar, editar e excluir pessoas.
-- Consultar médicos e especialidades.
-- Cadastrar, consultar, editar e excluir consultas.
+- Gerencia pessoas e consultas.
+- Visualiza médicos e especialidades.
 
 ### Médicos
 
-- Consultar pessoas, médicos e especialidades.
-- Consultar consultas destinadas ao sistema.
-- Cadastrar, consultar, editar e excluir prontuários.
+- Visualiza pessoas, médicos, especialidades e consultas.
+- Gerencia prontuários.
 
-Os usuários vinculados a recepcionistas ou médicos recebem automaticamente o grupo correspondente ao salvar o cadastro.
+### Administrador
+
+- Gerencia usuários e permissões pelo Django Admin.
+- Pode alterar a senha de qualquer usuário.
 
 ## Testes
 
