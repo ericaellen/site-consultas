@@ -69,6 +69,32 @@ class ProntuarioViewsTests(TestCase):
                 self.assertContains(response, 'form-control')
                 self.assertContains(response, 'btn btn-primary')
 
+    def test_edit_form_locks_linked_consulta_and_saves_prontuario(self):
+        response = self.client.get(
+            reverse('prontuario:editar_prontuario', args=[self.prontuario.id])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('consulta', response.context['form'].fields)
+        self.assertContains(response, 'Consulta vinculada')
+        self.assertContains(response, str(self.consulta))
+        self.assertNotContains(response, 'name="consulta"')
+
+        response = self.client.post(
+            reverse('prontuario:editar_prontuario', args=[self.prontuario.id]),
+            {
+                'diagnostico': 'Diagnóstico editado',
+                'prescricao': 'Prescrição editada',
+            },
+            follow=True,
+        )
+
+        self.assertContains(response, 'Prontuário atualizado com sucesso.')
+        self.prontuario.refresh_from_db()
+        self.assertEqual(self.prontuario.consulta, self.consulta)
+        self.assertEqual(self.prontuario.diagnostico, 'Diagnóstico editado')
+        self.assertEqual(self.prontuario.prescricao, 'Prescrição editada')
+
     def test_prontuario_list_detail_and_delete_use_standard_cards(self):
         response = self.client.get(reverse('prontuario:lista_prontuarios'))
         self.assertContains(response, 'card shadow-sm')
