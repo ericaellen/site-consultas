@@ -61,9 +61,10 @@ class ViewsNotFoundTests(AuthenticatedTestCase):
                 self.assertContains(response, 'form-control')
                 self.assertContains(response, 'card shadow-sm')
                 if route == 'medico:adicionar_medico':
-                    self.assertContains(response, 'name="sexo"')
-                    self.assertContains(response, '<option value="F">Feminino</option>')
-                    self.assertContains(response, 'type="date"')
+                    self.assertContains(response, 'name="pessoa"')
+                    self.assertContains(response, 'name="crm"')
+                    self.assertNotContains(response, 'name="nome"')
+                    self.assertNotContains(response, 'name="cpf"')
 
         for route, object_id in (
             ('medico:detalhar_medico', medico.id),
@@ -107,13 +108,16 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         self.assertContains(response, 'Não foi possível cadastrar a especialidade.')
 
     def test_medico_crud_and_invalid_form_show_messages(self):
+        pessoa = Pessoa.objects.create(
+            nome='Médico novo',
+            nascimento=date(1980, 1, 1),
+            sexo='M',
+            cpf='12345678901',
+            telefone='11999999999',
+            email='medico@example.com',
+        )
         data = {
-            'nome': 'Médico novo',
-            'nascimento': '1980-01-01',
-            'sexo': 'M',
-            'cpf': '12345678901',
-            'telefone': '11999999999',
-            'email': 'medico@example.com',
+            'pessoa': pessoa.id,
             'crm': 'CRM-MSG-TESTE',
         }
         response = self.client.post(
@@ -124,9 +128,13 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         self.assertContains(response, 'Médico cadastrado com sucesso.')
         medico = Medico.objects.get(crm=data['crm'])
         self.assertEqual(medico.sexo, 'M')
+        self.assertTrue(medico.usuario.check_password('senha1234'))
+        self.assertTrue(medico.usuario.groups.filter(name='Médicos').exists())
 
-        data['nome'] = 'Médico atualizado'
-        data['sexo'] = 'F'
+        data = {
+            'crm': 'CRM-MSG-TESTE',
+            'usuario': medico.usuario_id,
+        }
         response = self.client.post(
             reverse('medico:editar_medico', args=[medico.id]),
             data,
@@ -134,7 +142,7 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         )
         self.assertContains(response, 'Médico atualizado com sucesso.')
         medico.refresh_from_db()
-        self.assertEqual(medico.sexo, 'F')
+        self.assertEqual(medico.sexo, 'M')
 
         response = self.client.post(
             reverse('medico:excluir_medico', args=[medico.id]),

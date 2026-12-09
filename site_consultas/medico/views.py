@@ -1,9 +1,14 @@
+import unicodedata
+
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import EspecialidadeForm, MedicoForm
+
+from .forms import EspecialidadeForm, MedicoCadastroForm, MedicoForm
 from .models import Especialidade, Medico
 
 
@@ -106,19 +111,42 @@ def lista_medicos(request):
 @login_required
 @permission_required('medico.add_medico', raise_exception=True)
 def adicionar_medico(request):
-    # No envio do formulário, valida e salva os dados do médico.
     if request.method == 'POST':
-        form = MedicoForm(request.POST)
+        form = MedicoCadastroForm(request.POST)
         if form.is_valid():
-            medico = form.save()
-            # Salva também as especialidades escolhidas no formulário.
-            medico.especialidades.set(form.cleaned_data['especialidades'])
-            messages.success(request, 'Médico cadastrado com sucesso.')
+            pessoa = form.cleaned_data['pessoa']
+            primeiro_nome = pessoa.nome.strip().split()[0]
+            base_username = unicodedata.normalize('NFKD', primeiro_nome).encode('ascii', 'ignore').decode('ascii').lower()
+            base_username = base_username or 'medico'
+            username = base_username
+            contador = 2
+            while get_user_model().objects.filter(username=username).exists():
+                username = f'{base_username}{contador}'
+                contador += 1
+
+            usuario = get_user_model().objects.create_user(
+                username=username,
+                email=pessoa.email,
+                password='senha1234',
+            )
+            grupo, _ = Group.objects.get_or_create(name='Médicos')
+            usuario.groups.add(grupo)
+            Medico.objects.create(
+                pessoa_ptr=pessoa,
+                nome=pessoa.nome,
+                nascimento=pessoa.nascimento,
+                sexo=pessoa.sexo,
+                cpf=pessoa.cpf,
+                telefone=pessoa.telefone,
+                email=pessoa.email,
+                crm=form.cleaned_data['crm'],
+                usuario=usuario,
+            )
+            messages.success(request, 'Médico cadastrado com sucesso. Senha inicial: senha1234.')
             return redirect('medico:lista_medicos')
         messages.error(request, 'Não foi possível cadastrar o médico. Verifique os dados informados.')
     else:
-        # Ao abrir a página, mostra um formulário vazio.
-        form = MedicoForm()
+        form = MedicoCadastroForm()
 
     return render(request, 'medico/formulario.html', {
         'form': form,

@@ -23,23 +23,28 @@ class RecepcionistaViewsTests(TestCase):
         self.client.force_login(admin)
 
     def test_crud_recepcionista(self):
-        data = {
-            'nome': 'Recepcionista Teste',
-            'nascimento': '1995-05-10',
-            'cpf': '98765432100',
-            'telefone': '11988887777',
-            'email': 'recepcionista@example.com',
-            'sexo': 'F',
-            'usuario': '',
-        }
+        pessoa = Pessoa.objects.create(
+            nome='Recepcionista Teste',
+            nascimento=datetime(1995, 5, 10).date(),
+            cpf='98765432100',
+            telefone='11988887777',
+            email='recepcionista@example.com',
+            sexo='F',
+        )
 
         response = self.client.post(
             reverse('recepcionista:adicionar_recepcionista'),
-            data,
+            {'pessoa': pessoa.id},
             follow=True,
         )
         self.assertContains(response, 'Recepcionista cadastrado com sucesso.')
-        recepcionista = Recepcionista.objects.get(cpf=data['cpf'])
+        recepcionista = Recepcionista.objects.get(cpf=pessoa.cpf)
+        self.assertTrue(recepcionista.usuario.check_password('senha1234'))
+        self.assertTrue(recepcionista.usuario.groups.filter(name='Recepção').exists())
+
+        data = {
+            'usuario': recepcionista.usuario_id,
+        }
 
         response = self.client.get(reverse('recepcionista:lista_recepcionistas'))
         self.assertContains(response, 'card shadow-sm')
@@ -47,7 +52,7 @@ class RecepcionistaViewsTests(TestCase):
 
         response = self.client.post(
             reverse('recepcionista:editar_recepcionista', args=[recepcionista.id]),
-            {**data, 'nome': 'Recepcionista Atualizada'},
+            data,
             follow=True,
         )
         self.assertContains(response, 'Recepcionista atualizado com sucesso.')
@@ -55,7 +60,7 @@ class RecepcionistaViewsTests(TestCase):
         response = self.client.get(
             reverse('recepcionista:detalhar_recepcionista', args=[recepcionista.id])
         )
-        self.assertContains(response, 'Recepcionista Atualizada')
+        self.assertContains(response, 'Recepcionista Teste')
         self.assertContains(response, 'card shadow-sm')
 
         response = self.client.get(
@@ -81,7 +86,8 @@ class RecepcionistaViewsTests(TestCase):
         self.assertContains(response, 'card shadow-sm')
         self.assertContains(response, 'form-control')
         self.assertContains(response, 'btn btn-primary')
-        self.assertContains(response, 'type="date"')
+        self.assertContains(response, 'name="pessoa"')
+        self.assertNotContains(response, 'name="cpf"')
 
 
 class CriarGruposCommandTests(TestCase):
