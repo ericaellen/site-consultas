@@ -185,6 +185,15 @@ class RolePermissionsTests(TestCase):
         self.assertNotContains(response, 'Prontuários')
         self.assertNotContains(response, 'Recepcionistas')
 
+    def test_login_rejects_username(self):
+        response = self.client.post(
+            reverse('login'),
+            {'username': 'teste-recepcao', 'password': 'senha-de-teste'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Usuário ou senha inválidos.')
+
     def test_login_accepts_cpf_from_linked_receptionist(self):
         pessoa = Pessoa.objects.create(
             nome='Recepcionista CPF',

@@ -168,16 +168,16 @@ class AuthenticationViewsTests(TestCase):
             password='Senha-forte-987!',
         )
 
-    def test_login_authenticates_user_and_menu_shows_logout(self):
+    def test_login_does_not_authenticate_by_username(self):
         response = self.client.post(reverse('login'), {
             'username': 'usuario-teste',
             'password': 'Senha-forte-987!',
         })
 
-        self.assertRedirects(response, reverse('index'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Usuário ou senha inválidos.')
         response = self.client.get(reverse('index'))
-        self.assertTrue(response.wsgi_request.user.is_authenticated)
-        self.assertContains(response, 'Sair')
+        self.assertFalse(response.wsgi_request.user.is_authenticated)
 
     def test_homepage_is_available_at_root_and_index_html(self):
         for path in ('/', '/index.html'):

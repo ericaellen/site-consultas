@@ -17,23 +17,22 @@ def permission_denied(request, exception=None):
 
 def login_view(request):
     if request.method == 'POST':
-        identificador = request.POST.get('username', '').strip()
-        username = ''.join(filter(str.isdigit, identificador)) or identificador
+        cpf = ''.join(filter(str.isdigit, request.POST.get('username', '').strip()))
         password = request.POST.get('password', '')
 
         usuario_vinculado = None
-        medico = Medico.objects.select_related('usuario').filter(cpf=username).first()
-        if medico and medico.usuario:
-            usuario_vinculado = medico.usuario
-        if usuario_vinculado is None:
-            recepcionista = Recepcionista.objects.select_related('usuario').filter(cpf=username).first()
-            if recepcionista and recepcionista.usuario:
-                usuario_vinculado = recepcionista.usuario
+        if len(cpf) == 11:
+            medico = Medico.objects.select_related('usuario').filter(cpf=cpf).first()
+            if medico and medico.usuario:
+                usuario_vinculado = medico.usuario
+            if usuario_vinculado is None:
+                recepcionista = Recepcionista.objects.select_related('usuario').filter(cpf=cpf).first()
+                if recepcionista and recepcionista.usuario:
+                    usuario_vinculado = recepcionista.usuario
 
+        user = None
         if usuario_vinculado:
-            username = usuario_vinculado.username
-
-        user = authenticate(request, username=username, password=password)
+            user = authenticate(request, username=usuario_vinculado.username, password=password)
 
         if user is not None:
             login(request, user)
