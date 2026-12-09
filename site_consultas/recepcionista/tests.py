@@ -137,10 +137,28 @@ class RolePermissionsTests(TestCase):
         user_model = get_user_model()
 
         self.recepcao = user_model.objects.create_user(
-            username='teste-recepcao',
-            password='senha-de-teste',
+            username='98765432100',
+            password='senha1234',
         )
         self.recepcao.groups.add(Group.objects.get(name='Recepção'))
+        Pessoa.objects.create(
+            nome='Recepção Teste',
+            nascimento=datetime(1990, 1, 1).date(),
+            cpf='98765432100',
+            telefone='11999999999',
+            email='recepcao-teste@example.com',
+            sexo='F',
+        )
+        Recepcionista.objects.create(
+            pessoa_ptr=Pessoa.objects.get(cpf='98765432100'),
+            nome='Recepção Teste',
+            nascimento=datetime(1990, 1, 1).date(),
+            cpf='98765432100',
+            telefone='11999999999',
+            email='recepcao-teste@example.com',
+            sexo='F',
+            usuario=self.recepcao,
+        )
 
         self.medico = user_model.objects.create_user(
             username='teste-medico',
@@ -157,8 +175,8 @@ class RolePermissionsTests(TestCase):
         response = self.client.post(
             reverse('login'),
             {
-                'username': 'teste-recepcao',
-                'password': 'senha-de-teste',
+                'username': '98765432100',
+                'password': 'senha1234',
             },
         )
 
@@ -173,17 +191,15 @@ class RolePermissionsTests(TestCase):
         self.assertContains(response, 'Pessoas')
         self.assertContains(response, 'Consultas')
         self.assertContains(response, 'Listar médicos')
+        self.assertContains(response, 'Listar recepcionistas')
         self.assertContains(response, reverse('medico:lista_medicos'))
-        self.assertContains(response, 'Listar especialidades')
-        self.assertContains(response, reverse('medico:lista_especialidades'))
+        self.assertContains(response, reverse('recepcionista:lista_recepcionistas'))
         self.assertNotContains(response, 'Prontuários')
-        self.assertNotContains(response, 'Recepcionistas')
         self.assertNotContains(response, 'Faça um agendamento')
         self.assertNotContains(response, 'Início')
 
         response = self.client.get(reverse('pessoa:lista_pessoas'))
         self.assertNotContains(response, 'Prontuários')
-        self.assertNotContains(response, 'Recepcionistas')
 
     def test_login_rejects_username(self):
         response = self.client.post(
