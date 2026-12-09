@@ -119,12 +119,30 @@ Os médicos da fixture são vinculados às pessoas `Marina Duarte` e `Paulo Nune
 
 A disponibilidade dessas contas depende da execução do comando `criar_usuarios` e da carga da fixture. Não há recepcionista ou usuário administrador na fixture.
 
-Para criar uma conta administrativa local:
+### Criar o administrador pelo terminal
+
+Acesse a pasta do projeto Django e execute:
 
 ```bash
 cd site_consultas
 python manage.py createsuperuser
 ```
+
+No terminal, informe:
+
+- Usuário: `admin`
+- E-mail: opcional
+- Senha: `senha1234`
+- Confirmação da senha: `senha1234`
+
+O usuário deve ser exatamente `admin` para manter a compatibilidade com os dois acessos do sistema:
+
+| Acesso | Identificador | Senha |
+|---|---|---|
+| Interface | CPF `000.000.000-00` ou `00000000000` | `senha1234` |
+| Django Admin | Usuário `admin` | `senha1234` |
+
+Acesse a administração em `http://127.0.0.1:8000/admin/` usando usuário `admin` e senha `senha1234`. A senha pode ser alterada posteriormente pelo próprio Django Admin.
 
 ## Executar o projeto
 
