@@ -128,6 +128,7 @@ class MedicoAndEspecialidadeMessagesTests(AuthenticatedTestCase):
         self.assertContains(response, 'Médico cadastrado com sucesso.')
         medico = Medico.objects.get(crm=data['crm'])
         self.assertEqual(medico.sexo, 'M')
+        self.assertEqual(medico.usuario.username, pessoa.cpf)
         self.assertTrue(medico.usuario.check_password('senha1234'))
         self.assertTrue(medico.usuario.groups.filter(name='Médicos').exists())
 

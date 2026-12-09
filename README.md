@@ -104,18 +104,18 @@ cd site_consultas
 python manage.py criar_usuarios
 ```
 
-Esse comando cria contas para médicos e recepcionistas cadastrados que ainda não tenham usuário vinculado. O usuário usa o primeiro nome do cadastro, sem acentos e em letras minúsculas. Todos recebem a senha:
+Esse comando cria contas para médicos e recepcionistas cadastrados que ainda não tenham usuário vinculado. O login usa o CPF da Pessoa cadastrada. Todos recebem a senha:
 
 ```text
-consultas123
+senha1234
 ```
 
-Os médicos da fixture são vinculados às pessoas `Marina Duarte` e `Paulo Nunes`. Quando o comando cria as contas, os usuários esperados são:
+Os médicos da fixture são vinculados às pessoas `Marina Duarte` e `Paulo Nunes`. Quando o comando cria as contas, o login usa o CPF cadastrado para cada Pessoa:
 
-| Perfil | Usuário | Senha |
+| Perfil | CPF de acesso | Senha |
 |---|---|---|
-| Médico | `marina` | `consultas123` |
-| Médico | `paulo` | `consultas123` |
+| Médico | CPF cadastrado em `Marina Duarte` | `senha1234` |
+| Médico | CPF cadastrado em `Paulo Nunes` | `senha1234` |
 
 A disponibilidade dessas contas depende da execução do comando `criar_usuarios` e da carga da fixture. Não há recepcionista ou usuário administrador na fixture.
 

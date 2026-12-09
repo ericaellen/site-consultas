@@ -1,5 +1,3 @@
-import unicodedata
-
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
@@ -48,17 +46,9 @@ def adicionar_recepcionista(request):
         form = RecepcionistaCadastroForm(request.POST)
         if form.is_valid():
             pessoa = form.cleaned_data['pessoa']
-            primeiro_nome = pessoa.nome.strip().split()[0]
-            base_username = unicodedata.normalize('NFKD', primeiro_nome).encode('ascii', 'ignore').decode('ascii').lower()
-            base_username = base_username or 'recepcionista'
-            username = base_username
-            contador = 2
-            while get_user_model().objects.filter(username=username).exists():
-                username = f'{base_username}{contador}'
-                contador += 1
-
+            cpf = ''.join(filter(str.isdigit, pessoa.cpf))
             usuario = get_user_model().objects.create_user(
-                username=username,
+                username=cpf,
                 email=pessoa.email,
                 password='senha1234',
             )

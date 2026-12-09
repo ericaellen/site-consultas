@@ -101,13 +101,15 @@
     <form method="post">
         {% csrf_token %}
         <div class="form-group">
-            <label for="username">Usuário</label>
+            <label for="username">CPF</label>
             <input
                 class="form-control"
                 id="username"
                 name="username"
                 type="text"
                 autocomplete="username"
+                inputmode="numeric"
+                placeholder="Digite seu CPF"
                 required
             >
         </div>

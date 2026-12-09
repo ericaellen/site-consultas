@@ -39,6 +39,7 @@ class RecepcionistaViewsTests(TestCase):
         )
         self.assertContains(response, 'Recepcionista cadastrado com sucesso.')
         recepcionista = Recepcionista.objects.get(cpf=pessoa.cpf)
+        self.assertEqual(recepcionista.usuario.username, pessoa.cpf)
         self.assertTrue(recepcionista.usuario.check_password('senha1234'))
         self.assertTrue(recepcionista.usuario.groups.filter(name='Recepção').exists())
 
@@ -183,6 +184,39 @@ class RolePermissionsTests(TestCase):
         response = self.client.get(reverse('pessoa:lista_pessoas'))
         self.assertNotContains(response, 'Prontuários')
         self.assertNotContains(response, 'Recepcionistas')
+
+    def test_login_accepts_cpf_from_linked_receptionist(self):
+        pessoa = Pessoa.objects.create(
+            nome='Recepcionista CPF',
+            nascimento=datetime(1990, 1, 1).date(),
+            cpf='12345678900',
+            telefone='11999999999',
+            email='recepcionista-cpf@example.com',
+            sexo='F',
+        )
+        usuario = get_user_model().objects.create_user(
+            username=pessoa.cpf,
+            password='senha1234',
+            email=pessoa.email,
+        )
+        usuario.groups.add(Group.objects.get(name='Recepção'))
+        Recepcionista.objects.create(
+            pessoa_ptr=pessoa,
+            nome=pessoa.nome,
+            nascimento=pessoa.nascimento,
+            sexo=pessoa.sexo,
+            cpf=pessoa.cpf,
+            telefone=pessoa.telefone,
+            email=pessoa.email,
+            usuario=usuario,
+        )
+
+        response = self.client.post(
+            reverse('login'),
+            {'username': '123.456.789-00', 'password': 'senha1234'},
+        )
+
+        self.assertRedirects(response, reverse('recepcionista:painel'))
 
     def test_other_groups_keep_the_existing_navigation(self):
         self.client.force_login(self.outro_usuario)

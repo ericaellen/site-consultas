@@ -1,5 +1,3 @@
-import unicodedata
-
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
@@ -15,11 +13,7 @@ class Command(BaseCommand):
         cadastros.extend(Recepcionista.objects.filter(usuario__isnull=True))
 
         for cadastro in cadastros:
-            primeiro_nome = cadastro.nome.split()[0]
-            username = unicodedata.normalize(
-                'NFKD',
-                primeiro_nome,
-            ).encode('ascii', 'ignore').decode('ascii').lower()
+            username = ''.join(filter(str.isdigit, cadastro.cpf))
 
             if User.objects.filter(username=username).exists():
                 self.stdout.write(
@@ -31,7 +25,7 @@ class Command(BaseCommand):
 
             usuario = User.objects.create_user(
                 username=username,
-                password='consultas123',
+                password='senha1234',
                 email=cadastro.email,
             )
             cadastro.usuario = usuario
