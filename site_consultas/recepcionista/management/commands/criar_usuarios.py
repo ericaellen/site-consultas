@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
@@ -25,7 +26,7 @@ class Command(BaseCommand):
 
             usuario = User.objects.create_user(
                 username=username,
-                password='senha1234',
+                password=settings.SENHA_INICIAL_PADRAO,
                 email=cadastro.email,
             )
             cadastro.usuario = usuario

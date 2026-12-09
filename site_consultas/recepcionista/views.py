@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required, permission_required
@@ -50,7 +51,7 @@ def adicionar_recepcionista(request):
             usuario = get_user_model().objects.create_user(
                 username=cpf,
                 email=pessoa.email,
-                password='senha1234',
+                password=settings.SENHA_INICIAL_PADRAO,
             )
             grupo, _ = Group.objects.get_or_create(name='Recepção')
             usuario.groups.add(grupo)
@@ -64,7 +65,7 @@ def adicionar_recepcionista(request):
                 email=pessoa.email,
                 usuario=usuario,
             )
-            messages.success(request, 'Recepcionista cadastrado com sucesso. Senha inicial: senha1234.')
+            messages.success(request, f'Recepcionista cadastrado com sucesso. Senha inicial: {settings.SENHA_INICIAL_PADRAO}.')
             return redirect('recepcionista:lista_recepcionistas')
         messages.error(
             request,
