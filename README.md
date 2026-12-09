@@ -166,8 +166,7 @@ Para encerrar o servidor, pressione `Ctrl+C`.
 ### Recepção
 
 - Gerencia pessoas e consultas.
-- Visualiza médicos, especialidades e recepcionistas separadamente.
-- Não cria, edita ou exclui médicos ou recepcionistas.
+- Visualiza médicos e especialidades.
 
 ### Médicos
 

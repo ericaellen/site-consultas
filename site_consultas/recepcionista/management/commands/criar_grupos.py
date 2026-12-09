@@ -6,7 +6,6 @@ from consulta.models import Consulta
 from medico.models import Especialidade, Medico
 from pessoa.models import Pessoa
 from prontuario.models import Prontuario
-from recepcionista.models import Recepcionista
 
 
 class Command(BaseCommand):
@@ -18,7 +17,6 @@ class Command(BaseCommand):
                 Pessoa: ('view', 'add', 'change', 'delete'),
                 Medico: ('view',),
                 Especialidade: ('view',),
-                Recepcionista: ('view',),
                 Consulta: ('view', 'add', 'change', 'delete'),
             },
             'Médicos': {
