@@ -194,6 +194,21 @@ class RolePermissionsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Usuário ou senha inválidos.')
 
+    def test_login_accepts_admin_cpf(self):
+        admin = get_user_model().objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='senha1234',
+        )
+
+        response = self.client.post(
+            reverse('login'),
+            {'username': '000.000.000-00', 'password': 'senha1234'},
+        )
+
+        self.assertRedirects(response, reverse('index'))
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+
     def test_login_accepts_cpf_from_linked_receptionist(self):
         pessoa = Pessoa.objects.create(
             nome='Recepcionista CPF',
